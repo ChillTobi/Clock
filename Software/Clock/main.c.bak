@@ -1,0 +1,15 @@
+/*
+ * Clock.c
+ *
+ * Created: 21.12.2026
+ * Device:  ATmega328P
+ */
+
+#include <avr/io.h>
+
+int main(void)
+{
+    for (;;)
+    {
+    }
+}

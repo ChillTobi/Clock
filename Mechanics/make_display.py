@@ -1,0 +1,980 @@
+"""Clock display (4 digits, colon, days, alarms, sync) for 3 mm LEDs, as a SimpleCAD project.
+
+    python make_display.py                  # digit height 20 mm
+    python make_display.py --height 25      # any other digit height (the panel grows with it)
+    python make_display.py --panel 130 55   # another size of the front panel
+
+Writes into this folder (H = digit height):
+
+    display_H.obj               SimpleCAD project: the parts beside each other
+    display_H_face.stl/.step    front panel with its pillars (the STL lies with the front side down)
+    display_H_grid.stl/.step    separator: one light chamber per opening or word, holes for the pillars
+    display_H_inserts.stl       all transparent inserts in one print
+    display_H_case.stl/.step    case, open at the top (the lid carries the main board later)
+    display_H_leds.csv          LED, light sensor, header and screw positions for the LED board
+    display_H_pcb.dxf           board outline, screw holes and LED centres
+
+Stack (z from the LED board towards the viewer): separator 0 .. GRID_T, front panel on top of it.
+The inserts go into the front panel from the back, their tie bridges lie in notches. The words (days,
+alarms, sync) are cut through the panel and shine themselves: a word is one insert, its letters stand
+on a thin plate in a recess of the panel. The centres of O, A and R hang on a small stencil bridge. The pillars of
+the front panel go through the separator; the LED board is screwed to the pillars from behind (M2.5
+self tapping) and clamps the separator and the inserts, because the pillars end PILLAR_SHORT before
+the board. A light sensor looks through a round hole
+left of digit 1. The edge of the front panel (RIM) is free all round: it sits in notches of the case.
+
+The front panel slides from above into a groove in the side walls and the floor of the case. It stands out
+of the case by CASE_HOLD at the top: the lid needs the same groove (CASE_GROOVE deep, SLOT_T wide,
+CASE_LIP behind the front).
+
+Coordinates: seen from the front, x = 0 on the colon, y = 0 in the middle of the digits.
+The panel is centred on everything it shows, so its middle lies a little right of the colon (Display.cx).
+"""
+import argparse, itertools, json, math, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SIMPLECAD = r"D:\Dokumente\Elektronik\Projekte\Python\SimpleCAD"
+
+# ---- fixed sizes (they do not scale with the digit height)
+FACE_T = 2.0            # face plate, also the height of the inserts
+GRID_T = 8.0            # depth of the light chambers (a 3 mm LED is 5.3 high)
+GAP = 0.8               # wall between two openings / two chambers
+PLAY = 0.10             # insert smaller than its opening, each side
+TIE_W, TIE_T = 1.0, 0.4             # tie bridge of the inserts
+NOTCH_W, NOTCH_T = 1.3, 0.45        # its notch in the back of the face plate
+LED_FLANGE = 3.8
+LED_ROOM = 1.55         # wall share: room a small opening's LED body asks from its neighbour
+ROOM_D = 3.9            # every chamber is at least this wide around its LED, so the flange fits
+MIN_WALL = 0.8          # thinnest wall between two chambers (two lines of a 0.4 nozzle)
+TEXT_H = 5.0            # words in the front panel: height of the capitals
+TEXT_FONT = "Arial"     # bold, strokes thickened by TEXT_BOLDER in x and y
+TEXT_BOLDER = (0.15, 0.36)          # makes the strokes 1.1 mm or more
+LETTER_GAP = 0.85                   # between two letters
+STENCIL = 0.8                       # bridge that holds the centre of O, A, R
+WORD_EDGE = 0.6                     # light chamber wider than the word, each side
+WORD_PLATE = 1.3                    # plate behind the letters wider than the word, held by the separator
+DIGIT_GAP = 5.9                     # least room between two digits (colon chamber and two walls)
+CHAMBER_R = 2.3         # chamber around an LED
+CHAMBER_EDGE = 1.3      # chamber wider than its opening
+PILOT_D, BOARD_HOLE_D = 2.1, 2.7    # M2.5 self tapping
+PANEL = (120.0, 56.0)   # front panel for a digit height of 20 mm
+RIM = 3.0               # edge of the front panel beyond separator and LED board, for the notches of the case
+PILLAR_D, PILLAR_HOLE_D = 6.0, 6.4
+PILLAR_SHORT = 0.2      # the pillars end before the LED board, so that the screws clamp the separator
+PILLAR_L = GRID_T - PILLAR_SHORT
+CORNER_R = 3.0
+# 2x9 pin header on the back of the LED board; its solder joints need a pocket in the separator
+POCKET = (24.0, 6.4, 2.5)           # width, height, depth; the header lies between the digits and the top edge
+# light sensor PDIC144-6C/L378: 3 mm body with a flat lens, its flange rests on the back of the panel, the
+# legs reach down to the LED board through a closed tube in the separator (no LED light gets in there)
+SENSOR_HOLE_D = 3.3                 # body 3.0 ... 3.1
+SENSOR_TUBE_D = 4.4                 # flange 3.8
+SENSOR_FLANGE_T = 1.0
+# case
+CASE_WALL = 4.0
+CASE_LIP = 2.0                      # wall in front of the panel
+CASE_GROOVE = 2.0                   # depth of the groove in the wall
+CASE_PLAY = 0.3                     # panel to the bottom of the groove, each side
+CASE_HOLD = CASE_GROOVE - CASE_PLAY # how far the panel sits in the groove
+SLOT_T = FACE_T + 0.3               # width of the groove
+CASE_DEPTH = 110.0                  # outside, front to back
+POST, POST_HOLE_D, POST_HOLE_L = 8.0, 2.5, 14.0     # corner posts for the lid screws (M3 self tapping)
+# DC jack (2.1 mm) of the main board, which hangs in the lid 3.2 mm below the rim: middle and width of the
+# opening in the rear wall (x to the right, seen from the front) and its depth; open at the top for the lid
+JACK_X, JACK_W, JACK_DEEP = 40.9, 10.1, 14.5
+POST_Y = 18.0                       # front posts start behind the LED board
+# THT pads of KiCad's LED_D3.0mm footprint: pad 1 (cathode) square, pad 2 round
+PAD, PAD_PITCH = 1.8, 2.54
+PAD_CLEARANCE = 0.25
+PAD_EDGE = 0.7                      # pads to the edge of the LED board
+SCREW_HEAD_D = 4.7                  # M2.5, on the solder side of the LED board
+
+
+# ------------------------------------------------------------------ plane geometry
+def sub(a, b): return (a[0] - b[0], a[1] - b[1])
+def add(a, b): return (a[0] + b[0], a[1] + b[1])
+def mul(a, s): return (a[0] * s, a[1] * s)
+def dot(a, b): return a[0] * b[0] + a[1] * b[1]
+def cross(a, b): return a[0] * b[1] - a[1] * b[0]
+def unit(a): return mul(a, 1.0 / math.hypot(*a))
+
+
+def area(p):
+    return 0.5 * sum(cross(p[i], p[(i + 1) % len(p)]) for i in range(len(p)))
+
+
+def ccw(p):
+    return list(p) if area(p) > 0 else list(p)[::-1]
+
+
+def circle_poly(c, r, n=48):
+    return [(c[0] + r * math.cos(2 * math.pi * i / n), c[1] + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+
+def hull(points):
+    pts = sorted(set(points))
+
+    def half(seq):
+        out = []
+        for p in seq:
+            while len(out) > 1 and cross(sub(out[-1], out[-2]), sub(p, out[-2])) <= 1e-12:
+                out.pop()
+            out.append(p)
+        return out[:-1]
+    return half(pts) + half(pts[::-1])
+
+
+def clip(poly, normal, limit):
+    """The part of a convex polygon with dot(p, normal) <= limit."""
+    out = []
+    for i, a in enumerate(poly):
+        b = poly[(i + 1) % len(poly)]
+        fa, fb = dot(a, normal) - limit, dot(b, normal) - limit
+        if fa <= 0:
+            out.append(a)
+        if fa * fb < 0:
+            out.append(add(a, mul(sub(b, a), fa / (fa - fb))))
+    return out
+
+
+def offset(poly, d):
+    """Convex polygon moved outwards by d (negative: inwards), mitred corners."""
+    p = ccw(poly)
+    lines = []
+    for i, a in enumerate(p):
+        e = unit(sub(p[(i + 1) % len(p)], a))
+        n = (e[1], -e[0])
+        lines.append((n, dot(a, n) + d, e))
+    out = []
+    for i, (n2, c2, e2) in enumerate(lines):
+        n1, c1, e1 = lines[i - 1]
+        det = cross(n1, n2)
+        out.append(mul(n2, c2) if abs(det) < 1e-9 else
+                   ((c1 * n2[1] - c2 * n1[1]) / det, (n1[0] * c2 - n2[0] * c1) / det))
+    return out
+
+
+def point_segment(p, a, b):
+    ab = sub(b, a)
+    t = max(0.0, min(1.0, dot(sub(p, a), ab) / dot(ab, ab)))
+    q = add(a, mul(ab, t))
+    return math.dist(p, q), q
+
+
+def closest(p, q):
+    """(distance, point on p, point on q) of two convex polygons that do not overlap.
+    Parallel facing edges give the middle of the part where they face each other."""
+    found = []
+    for first, second, swap in ((p, q, False), (q, p, True)):
+        for v in first:
+            for i in range(len(second)):
+                d, w = point_segment(v, second[i], second[(i + 1) % len(second)])
+                found.append((d, w, v) if swap else (d, v, w))
+    best = min(f[0] for f in found)
+    same = [f for f in found if f[0] < best + 1e-6]
+    a = mul((sum(f[1][0] for f in same), sum(f[1][1] for f in same)), 1.0 / len(same))
+    b = mul((sum(f[2][0] for f in same), sum(f[2][1] for f in same)), 1.0 / len(same))
+    return best, a, b
+
+
+def inside(point, poly):
+    hit = False
+    for i, a in enumerate(poly):
+        b = poly[(i + 1) % len(poly)]
+        if (a[1] > point[1]) != (b[1] > point[1]):
+            if point[0] < a[0] + (b[0] - a[0]) * (point[1] - a[1]) / (b[1] - a[1]):
+                hit = not hit
+    return hit
+
+
+def union(polys, windows=()):
+    """Outline loops of the union of polygons (no two edges may lie on each other).
+    With `windows`: the outline loops of (the union of the windows) minus the polygons."""
+    pieces = []
+    polys = [ccw(p) for p in polys]
+    first = len(polys)                                  # from here on: windows
+    polys += [ccw(w) for w in windows]
+    for k, p in enumerate(polys):
+        for i, a in enumerate(p):
+            b = p[(i + 1) % len(p)]
+            cuts = [0.0, 1.0]
+            for m, o in enumerate(polys):
+                if m == k:
+                    continue
+                for j, c in enumerate(o):
+                    d = o[(j + 1) % len(o)]
+                    den = cross(sub(b, a), sub(d, c))
+                    if abs(den) > 1e-12:
+                        t = cross(sub(c, a), sub(d, c)) / den
+                        u = cross(sub(c, a), sub(b, a)) / den
+                        if 0 < t < 1 and 0 <= u <= 1:
+                            cuts.append(t)
+            cuts.sort()
+            for t0, t1 in zip(cuts, cuts[1:]):
+                s, e = add(a, mul(sub(b, a), t0)), add(a, mul(sub(b, a), t1))
+                mid = mul(add(s, e), 0.5)
+                if math.dist(s, e) <= 1e-7:
+                    continue
+                others = [m for m, o in enumerate(polys) if m != k and inside(mid, o)]
+                if not windows or k >= first:             # also: a window's edge outside all the rest
+                    if not others:
+                        pieces.append((s, e))
+                elif others and min(others) >= first:     # a shape's edge inside a window, turned round
+                    pieces.append((e, s))
+    loops = []
+    while pieces:
+        start, end = pieces.pop()
+        loop = [start]
+        while math.dist(end, loop[0]) > 2e-3:
+            i = min(range(len(pieces)), key=lambda n: math.dist(pieces[n][0], end))
+            if math.dist(pieces[i][0], end) > 2e-3:
+                raise ValueError("outline of an insert does not close")
+            s, e = pieces.pop(i)
+            loop.append(s)
+            end = e
+        clean = [v for i, v in enumerate(loop) if math.dist(v, loop[i - 1]) > 2e-3]
+        if len(clean) > 2:                               # (a sliver of no size leaves fewer)
+            loops.append(clean)
+    return loops
+
+
+def strip(a, b, width, over):
+    """Rectangle along a -> b, `over` longer at both ends."""
+    e = unit(sub(b, a))
+    n = (-e[1] * width / 2, e[0] * width / 2)
+    a, b = sub(a, mul(e, over)), add(b, mul(e, over))
+    return [sub(a, n), sub(b, n), add(b, n), add(a, n)]
+
+
+# ------------------------------------------------------------------ words
+def load_simplecad(folder):
+    sys.path.insert(0, folder)
+    os.chdir(folder)
+    from PyQt5.QtWidgets import QApplication
+    import SimpleCAD as cad
+    cad.application = QApplication.instance() or QApplication(sys.argv[:1])
+    return cad
+
+
+def winding(point, edges):
+    n = 0
+    for a, b in edges:
+        if (a[1] > point[1]) != (b[1] > point[1]):
+            if a[0] + (b[0] - a[0]) * (point[1] - a[1]) / (b[1] - a[1]) > point[0]:
+                n += 1 if b[1] > a[1] else -1
+    return n
+
+
+def sweep(shapes, hx, hy):
+    """Outlines (some may be holes) made bigger by hx, hy on every side: the Minkowski sum with an ellipse."""
+    # (turned a little, so that no edge of the ellipse is parallel to a straight stroke)
+    pen = [(math.cos(0.13 + i * math.pi / 8), math.sin(0.13 + i * math.pi / 8)) for i in range(16)]
+    px, py = max(v[0] for v in pen), max(v[1] for v in pen)
+    pen = [(x / px * hx, y / py * hy) for x, y in pen]
+    shapes = [ccw(c) for c in shapes]
+    raw = []                                           # the outlines run round by the pen, crossings and all
+    for i, c in enumerate(shapes):
+        if sum(inside(c[0], o) for j, o in enumerate(shapes) if j != i) % 2:
+            c = c[::-1]                                # a hole
+        n = len(c)
+        support = []
+        for j in range(n):
+            e = sub(c[(j + 1) % n], c[j])
+            support.append(max(range(16), key=lambda k: dot(pen[k], (e[1], -e[0]))))
+        curve = []
+        for j in range(n):
+            before, after = support[j - 1], support[j]
+            turn = cross(sub(c[j], c[j - 1]), sub(c[(j + 1) % n], c[j]))
+            step = 1 if turn > 0 else -1
+            k = before
+            curve.append(add(c[j], pen[k]))
+            while k != after:
+                k = (k + step) % 16
+                curve.append(add(c[j], pen[k]))
+        raw += [(u, v) for u, v in zip(curve, curve[1:] + curve[:1]) if math.dist(u, v) > 1e-9]
+    pieces = []
+    for i, (a, b) in enumerate(raw):
+        cuts = [0.0, 1.0]
+        ab = sub(b, a)
+        for j, (c, d) in enumerate(raw):
+            if j == i or max(c[0], d[0]) < min(a[0], b[0]) or min(c[0], d[0]) > max(a[0], b[0]) \
+                    or max(c[1], d[1]) < min(a[1], b[1]) or min(c[1], d[1]) > max(a[1], b[1]):
+                continue
+            den = cross(ab, sub(d, c))
+            if abs(den) > 1e-14:
+                t, u = cross(sub(c, a), sub(d, c)) / den, cross(sub(c, a), ab) / den
+                if 1e-9 < t < 1 - 1e-9 and -1e-9 <= u <= 1 + 1e-9:
+                    cuts.append(t)
+        cuts.sort()
+        normal = mul((-ab[1], ab[0]), 2e-6 / math.hypot(*ab))
+        for t0, t1 in zip(cuts, cuts[1:]):
+            u, v = add(a, mul(ab, t0)), add(a, mul(ab, t1))
+            if math.dist(u, v) < 1e-8:
+                continue
+            mid = mul(add(u, v), 0.5)
+            if winding(add(mid, normal), raw) > 0 and winding(sub(mid, normal), raw) <= 0:
+                pieces.append((u, v))
+    loops = []
+    while pieces:
+        start, end = pieces.pop()
+        loop = [start]
+        while math.dist(end, start) > 1e-5:
+            i = min(range(len(pieces)), key=lambda n: math.dist(pieces[n][0], end))
+            if math.dist(pieces[i][0], end) > 1e-5:
+                raise ValueError("outline of a letter does not close")
+            u, v = pieces.pop(i)
+            loop.append(u)
+            end = v
+        clean = []
+        for q in loop:
+            if not clean or math.dist(q, clean[-1]) > 0.01:
+                clean.append(q)
+        while len(clean) > 1 and math.dist(clean[0], clean[-1]) <= 0.01:
+            clean.pop()
+        if len(clean) > 2:
+            loops.append(clean)
+    return loops
+
+
+def tidy(poly, tol=0.004):
+    """Without the points that hardly change the outline (they leave slivers in the cut meshes)."""
+    pts = list(poly)
+    i = 0
+    while i < len(pts) and len(pts) > 3:
+        a, q, b = pts[i - 1], pts[i], pts[(i + 1) % len(pts)]
+        if math.dist(a, q) < 0.01 or point_segment(q, a, b)[0] < tol:
+            pts.pop(i)
+        else:
+            i += 1
+    return pts
+
+
+def inset(poly, d):
+    """Any outline made smaller by d on every side."""
+    x0, y0 = min(v[0] for v in poly) - 1.03, min(v[1] for v in poly) - 1.07
+    x1, y1 = max(v[0] for v in poly) + 1.05, max(v[1] for v in poly) + 1.09
+    loops = sweep([[(x0, y0), (x1, y0), (x1, y1), (x0, y1)], poly], d, d)
+    loops.remove(max(loops, key=lambda c: abs(area(c))))
+    return [ccw(tidy(c)) for c in loops]
+
+
+WORDS = {}
+
+
+def word(text):
+    """The openings of a word, one outline per letter; its middle is (0, 0)."""
+    if text in WORDS:
+        return WORDS[text]
+    cad = load_simplecad(SIMPLECAD)
+    style = {"font_family": TEXT_FONT, "font_size": 100.0, "bold": True}      # (large: finer curves)
+    ys = [y for c in cad.text_contours("H", **style) for _, y in c]
+    base, high = min(ys), max(ys) - min(ys)
+    kx, ky = TEXT_H / high, (TEXT_H - TEXT_BOLDER[1]) / high
+    letters, before = [], None
+    for letter in text:
+        plain = []
+        for c in cad.text_contours(letter, **style):
+            pts = []
+            for x, y in c:
+                q = (x * kx, (y - base) * ky + TEXT_BOLDER[1] / 2)
+                if not pts or math.dist(q, pts[-1]) > 2e-3:
+                    pts.append(q)
+            while math.dist(pts[0], pts[-1]) <= 2e-3:
+                pts.pop()
+            plain.append(pts)
+        loops = sorted(sweep(plain, TEXT_BOLDER[0] / 2, TEXT_BOLDER[1] / 2), key=lambda c: -abs(area(c)))
+        outer, holes = loops[0], loops[1:]
+        for hole in holes:                             # the bridge runs down from the centre
+            x0, x1 = min(v[0] for v in hole), max(v[0] for v in hole)
+            y = (min(v[1] for v in hole) + max(v[1] for v in hole)) / 2
+            x = x0 + 0.12 + STENCIL / 2 if letter == "R" else (x0 + x1) / 2
+            end = -1.0 if letter == "O" else 0.45      # A and R: into the gap between the legs
+            bar = [(x - STENCIL / 2, end), (x + STENCIL / 2, end), (x + STENCIL / 2, y), (x - STENCIL / 2, y)]
+            cut = union([hole, bar], windows=[outer])
+            if len(cut) != 1 or len(holes) != 1:
+                raise ValueError("stencil bridge of %s does not work" % letter)
+            outer = cut[0]
+        shift = 0.0
+        if before:
+            shift = max(x for x, _ in before) + LETTER_GAP - min(x for x, _ in outer)
+            for _ in range(10):                        # slanted neighbours (AL, SY) may move closer
+                if closest(before, [(x + shift - 0.06, y) for x, y in outer])[0] < LETTER_GAP:
+                    break
+                shift -= 0.06
+        before = [(x + shift, y) for x, y in outer]
+        letters.append(before)
+    xs = [x for c in letters for x, _ in c]
+    middle = (min(xs) + max(xs)) / 2
+    WORDS[text] = [ccw(tidy([(x - middle, y - TEXT_H / 2) for x, y in c])) for c in letters]
+    return WORDS[text]
+
+
+def box(points, margin=0.0):
+    x0, x1 = min(v[0] for v in points) - margin, max(v[0] for v in points) + margin
+    y0, y1 = min(v[1] for v in points) - margin, max(v[1] for v in points) + margin
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+# ------------------------------------------------------------------ layout
+class Display:
+    def __init__(self, height, panel=None):
+        H = self.H = float(height)
+        k = H / 30.6                                   # datasheet (30.6 mm digit) -> model
+        f = H / 20.0                                   # layout distances drawn at 20 mm
+        W, S = 17.6 * k, 3.0 * k
+        T = math.tan(math.radians(10))
+        dot_d = max(2.0, 3 * k)
+        pitch = max(25 * k, W + DIGIT_GAP)                  # the same between all digits
+        xd = [(i - 1.5) * pitch for i in range(4)]
+        self.emitters = {}                             # name -> {led, window, round, group}
+        self.ties = []                                 # (name, name)
+
+        def slant(x, y):
+            return (x + y * T, y)
+
+        def emitter(name, led, group, window=None, diameter=None, leds=1):
+            if diameter:
+                window = circle_poly(led, diameter / 2)
+            letters = None
+            if group == "word":                        # opening = the letters, window = the box around them
+                letters = [[add(v, led) for v in c] for c in word(name)]
+                window = box([v for c in letters for v in c])
+            self.emitters[name] = {"led": led, "window": ccw(window), "d": diameter, "group": group,
+                                   "letters": letters, "count": leds}
+
+        # a word may have several LEDs side by side in its one chamber
+        self.word_leds = {"SYNC": 2}
+
+        d = 0.46                                       # ends of the segments: keeps GAP despite the slant
+        ya, yg, yd = H / 2 - S / 2, 0.0, -H / 2 + S / 2
+        xl, xr = -W / 2 + S / 2, W / 2 - S / 2
+        s = S / 2
+
+        def hseg(y):
+            a, b = xl + d * 1.4, xr - d * 1.4
+            return [(a, y), (a + s, y + s), (b - s, y + s), (b, y), (b - s, y - s), (a + s, y - s)]
+
+        def vseg(x, y0, y1):
+            a, b = y0 + d * 1.4, y1 - d * 1.4
+            return [(x, a), (x + s, a + s), (x + s, b - s), (x, b), (x - s, b - s), (x - s, a + s)]
+
+        segments = {"A": (hseg(ya), (0, ya)), "G": (hseg(yg), (0, yg)), "D": (hseg(yd), (0, yd)),
+                    "F": (vseg(xl, yg, ya), (xl, ya / 2)), "B": (vseg(xr, yg, ya), (xr, ya / 2)),
+                    "E": (vseg(xl, yd, yg), (xl, yd / 2)), "C": (vseg(xr, yd, yg), (xr, yd / 2))}
+        for i, x in enumerate(xd, 1):
+            group = "digit%d" % i
+            for n, (pts, c) in segments.items():
+                emitter("%d%s" % (i, n), slant(x + c[0], c[1]), group,
+                        window=[slant(x + px, py) for px, py in pts])
+            emitter("DP%d" % i, slant(x + W / 2 + 2.6 * f, yd), group, diameter=dot_d)
+            for a, b in ("AF", "AB", "FG", "BG", "GE", "GC", "ED", "CD"):
+                self.ties.append(("%d%s" % (i, a), "%d%s" % (i, b)))
+            self.ties.append(("%dC" % i, "DP%d" % i))
+        # equal digit pitch leaves little room for the colon: the LEDs of the four segments beside
+        # it sit a bit further inside their digit (the openings stay where they are)
+        need = ROOM_D + MIN_WALL + 0.05
+        for name, way, cy in (("2B", -1, 0.21 * H), ("2C", -1, -0.21 * H), ("3E", 1, -0.21 * H), ("3F", 1, 0.21 * H)):
+            x, y = self.emitters[name]["led"]
+            shift = max(0.0, math.sqrt(max(0.0, need ** 2 - (y - cy) ** 2)) - abs(x - cy * T))
+            self.emitters[name]["led"] = (x + way * shift, y)
+        emitter("UP", slant(xd[3] + W / 2 + 2.6 * f, ya), "digit4", diameter=dot_d)
+        self.ties.append(("4B", "UP"))
+        for name, y in (("COL_TOP", 0.21 * H), ("COL_BOT", -0.21 * H)):
+            emitter(name, (y * T, y), "colon", diameter=dot_d)
+        self.ties.append(("COL_TOP", "COL_BOT"))
+        xa = xd[3] + W / 2 + 15.0 * f
+        for name, y in (("AL1", 10.0), ("AL2", 1.0), ("SYNC", -8.0)):
+            emitter(name, (xa, y * f), "word", leds=self.word_leds.get(name, 1))
+        day_y = -H / 2 - 8.0 * f
+        for i, name in enumerate(["MO", "TU", "WE", "TH", "FR", "SA", "SU"]):
+            emitter(name, ((i - 3) * 14.5 * f, day_y), "word")
+
+        width, height = panel or (PANEL[0] * f, PANEL[1] * f)
+        self.hw = width / 2                            # half width of the front panel
+        high = max(max(v[1] for v in e["window"]) for e in self.emitters.values())
+        low = min(min(v[1] for v in e["window"]) for e in self.emitters.values())
+        left = min(min(v[0] for v in e["window"]) for e in self.emitters.values())
+        right = max(max(v[0] for v in e["window"]) for e in self.emitters.values())
+        self.cx = round((left + right) / 2, 1)         # middle of the panel, seen from the colon
+        self.leds = {}                                 # every single LED: name -> (x, y)
+        for n, e in self.emitters.items():
+            wide = max(v[0] for v in e["window"]) - min(v[0] for v in e["window"])
+            for i in range(e["count"]):
+                x = e["led"][0] + wide * ((i + 0.5) / e["count"] - 0.5) if e["count"] > 1 else e["led"][0]
+                self.leds[n + (str(i + 1) if e["count"] > 1 else "")] = (x, e["led"][1])
+        self.top = (high + low + height) / 2           # everything in the middle of its height
+        self.bottom = self.top - height
+        over = H / 2 + CHAMBER_EDGE + 0.02 + MIN_WALL  # free strip above the digits
+        self.header = (self.cx, max(over + POCKET[1] / 2, (over + self.top - RIM) / 2))
+        self.chambers = {n: self._chamber(n) for n in self.emitters}
+        # four pillars: three corners, and above MO on the left, because that word fills its corner
+        r = PILLAR_HOLE_D / 2
+        x0, x1 = self.cx - self.hw + RIM + 1.5 + r, self.cx + self.hw - RIM - 1.5 - r
+        high, low = self.top - RIM - 1.0 - r, self.bottom + RIM + 2.0 + r
+        over_mo = max(v[1] for v in self.chambers["MO"]) + 1.0 + r
+        self.screws = [(x0, high), (x1, low), (x1, high), (x0, over_mo)]
+        self.sensor = (self.emitters["MO"]["led"][0], 0.0)
+
+    def _chamber(self, name):
+        me = self.emitters[name]
+        cell = hull(offset(me["window"], WORD_EDGE if me["letters"] else CHAMBER_EDGE) + circle_poly(me["led"], CHAMBER_R))
+        for other, o in self.emitters.items():
+            if other == name or math.dist(o["led"], me["led"]) > self.H:
+                continue
+            gap, p, q = closest(me["window"], o["window"])
+            n = unit(sub(q, p))
+            # the wall stands in the middle, unless a small opening's LED needs more room
+            mine, theirs = [max(0.0, LED_ROOM + 0.05 - x["d"] / 2) if x["d"] else 0.0 for x in (me, o)]
+            wall = GAP + 0.02                     # (a hair more: circles are drawn as polygons)
+            share = (gap - wall) / 2
+            share = min(max(share, mine), gap - wall - max(min(theirs, gap - wall - 0.01), 0.01))   # an opening stays in its own chamber
+            cell = clip(cell, n, dot(p, n) + share)
+        # leave room for the neighbours' LED flanges
+        keep = ROOM_D / 2 + MIN_WALL + 0.02
+        for other, o in self.emitters.items():
+            led = o["led"]
+            if other == name or math.dist(led, me["led"]) > self.H:
+                continue
+            window = me["window"]
+            _, q = min(point_segment(led, window[i], window[(i + 1) % len(window)]) for i in range(len(window)))
+            n = unit(sub(led, q))
+            cell = clip(cell, n, dot(led, n) - keep)
+        # and widen it where its own flange needs it: straight walls from the board to the face plate
+        loops = union([cell, circle_poly(me["led"], ROOM_D / 2)])
+        if len(loops) != 1:
+            raise ValueError("chamber %s is not one piece" % name)
+        return loops[0]
+
+    def outline(self, inset=0.0):
+        """The front panel; with inset=RIM the separator and the LED board."""
+        return self._rounded(self.cx - self.hw + inset, self.cx + self.hw - inset, self.bottom + inset, self.top - inset)
+
+    @staticmethod
+    def _rounded(x0, x1, y0, y1, r=CORNER_R):
+        out = []
+        for cx, cy, a0 in ((x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180), (x1 - r, y0 + r, 270)):
+            out += [(cx + r * math.cos(math.radians(a0 + a)), cy + r * math.sin(math.radians(a0 + a)))
+                    for a in range(0, 91, 10)]
+        return out
+
+    def pocket(self):
+        x, y = self.header
+        high = y + POCKET[1] / 2
+        if high > self.top - RIM - MIN_WALL:           # open towards the edge of the separator: no thin rib there
+            high = self.top - RIM + 1.0
+        return box([(x - POCKET[0] / 2, y - POCKET[1] / 2), (x + POCKET[0] / 2, high)])
+
+    def case(self):
+        """Sizes of the case; x = 0 in its middle, y = 0 at the front, z = 0 under the floor."""
+        half = self.hw - CASE_HOLD                     # half of the clear width
+        return {"half": half, "outer": half + CASE_WALL, "groove": half + CASE_GROOVE,
+                "panel z": CASE_WALL - CASE_HOLD, "top": CASE_WALL + self.top - self.bottom - 2 * CASE_HOLD}
+
+    def tie(self, a, b):
+        _, p, q = closest(self.emitters[a]["window"], self.emitters[b]["window"])
+        return p, q
+
+    def check(self):
+        """Every rule the shapes must keep; returns the list of broken ones."""
+        bad = []
+        names = list(self.emitters)
+        for n in names:
+            e, cell = self.emitters[n], self.chambers[n]
+            for one in [n] if n in self.leds else [n + str(i + 1) for i in range(e["count"])]:
+                led = self.leds[one]
+                edge = min(point_segment(led, cell[i], cell[(i + 1) % len(cell)])[0] for i in range(len(cell)))
+                if not inside(led, cell) or edge < LED_FLANGE / 2:
+                    bad.append("LED %s: flange does not fit its chamber (%.2f mm to the wall)" % (one, edge))
+            if not all(inside(add(v, mul(sub(e["led"], v), 0.01)), cell) for v in e["window"]):
+                bad.append("opening %s reaches beyond its chamber" % n)
+        for a, b in itertools.combinations(self.leds, 2):
+            apart = math.dist(self.leds[a], self.leds[b])
+            if apart < LED_FLANGE + 0.1:
+                bad.append("LEDs %s / %s only %.2f mm apart" % (a, b, apart))
+        for a, b in itertools.combinations(names, 2):
+            if math.dist(self.emitters[a]["led"], self.emitters[b]["led"]) < self.H:
+                gap = closest(self.emitters[a]["window"], self.emitters[b]["window"])[0]
+                if gap < GAP - 1e-6:
+                    bad.append("openings %s / %s only %.2f mm apart" % (a, b, gap))
+        for a, b in itertools.combinations(names, 2):
+            if math.dist(self.emitters[a]["led"], self.emitters[b]["led"]) >= self.H:
+                continue
+            one, two = self.chambers[a], self.chambers[b]
+            if any(inside(v, two) for v in one) or any(inside(v, one) for v in two) \
+                    or closest(one, two)[0] < MIN_WALL - 0.01:
+                bad.append("chambers %s / %s: wall thinner than %g mm" % (a, b, MIN_WALL))
+        for p in self.screws:
+            for n, cell in self.chambers.items():
+                edge = min(point_segment(p, cell[i], cell[(i + 1) % len(cell)])[0] for i in range(len(cell)))
+                if inside(p, cell) or edge < PILLAR_HOLE_D / 2 + MIN_WALL:
+                    bad.append("pillar hole too close to chamber %s" % n)
+        tube = circle_poly(self.sensor, SENSOR_TUBE_D / 2)
+        for n, shape in list(self.chambers.items()) + [("pillar", circle_poly(p, PILLAR_HOLE_D / 2)) for p in self.screws]:
+            if inside(self.sensor, shape) or closest(tube, shape)[0] < MIN_WALL:
+                bad.append("light sensor too close to %s" % n)
+        if self.sensor[0] - SENSOR_TUBE_D / 2 < self.cx - self.hw + RIM + MIN_WALL:
+            bad.append("light sensor too close to the edge")
+        pocket = self.pocket()
+        for n, cell in self.chambers.items():
+            if any(inside(v, pocket) for v in cell) or any(inside(v, cell) for v in pocket) \
+                    or closest(pocket, cell)[0] < MIN_WALL:
+                bad.append("header pocket too close to chamber %s" % n)
+        if any(closest(pocket, circle_poly(p, PILLAR_HOLE_D / 2))[0] < MIN_WALL for p in self.screws):
+            bad.append("header pocket too close to a pillar")
+        if self.header[1] + 1.27 + 0.85 + 0.6 > self.top - RIM:
+            bad.append("header too close to the top edge of the LED board")
+        plates = {n: box(e["window"], WORD_PLATE + PLAY) for n, e in self.emitters.items() if e["letters"]}
+        for n, plate in plates.items():
+            for o, e in self.emitters.items():
+                other = plates.get(o, e["window"])
+                if o != n and (any(inside(v, other) for v in plate) or any(inside(v, plate) for v in other)
+                               or closest(plate, other)[0] < MIN_WALL):
+                    bad.append("plate of %s too close to %s" % (n, o))
+            if any(inside(p, plate) or closest(plate, circle_poly(p, PILLAR_D / 2))[0] < 0.3 for p in self.screws):
+                bad.append("plate of %s too close to a pillar" % n)
+        x, y0, y1 = self.hw - RIM - MIN_WALL, self.bottom + RIM + MIN_WALL, self.top - RIM - MIN_WALL
+        for n, cell in self.chambers.items():
+            if any(abs(v[0] - self.cx) > x or not y0 < v[1] < y1 for v in cell):
+                bad.append("chamber %s does not fit on the separator" % n)
+        return bad
+
+
+# ------------------------------------------------------------------ SimpleCAD project
+class Project:
+    def __init__(self):
+        self.objects = []
+
+    def surface(self, name, z):
+        self.objects.append({"type": "surface", "name": name, "visible": False, "parent": None, "face": None,
+                             "offset": [0.0, 0.0, float(z)], "rotation": [0.0, 0.0, 0.0],
+                             "tangent_position": None, "width": 120.0, "height": 120.0})
+        return len(self.objects) - 1
+
+    def sketch(self, name, surface=None, polygons=(), circles=()):
+        d = {"name": name, "plane": "XY" if surface is None else "Surface",
+             "frame": [[0, 0, 0] if surface is None else self.objects[surface]["offset"],
+                       [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+             "face_rotation": [1.0, 0.0], "vertices": [], "segments": [], "circles": [], "arcs": [],
+             "ellipses": [], "points_free": [], "text_groups": [], "groups": [], "constraints": [],
+             "reference_boundaries": {"segments": {}, "circles": {}, "arcs": {}},
+             "reference_generated_levels": [],
+             "reference_levels": {"vertices": {}, "segments": {}, "circles": {}, "arcs": {}, "ellipses": {}},
+             "reference_sources": {"vertices": {}, "segments": {}, "circles": {}}}
+        for poly in polygons:
+            first = len(d["vertices"])
+            d["vertices"] += [[round(x, 4), round(y, 4), False] for x, y in poly]
+            d["segments"] += [[first + i, first + (i + 1) % len(poly), False, False] for i in range(len(poly))]
+        for (x, y), diameter in circles:
+            d["vertices"].append([round(x, 4), round(y, 4), False])
+            d["circles"].append([len(d["vertices"]) - 1, diameter / 2.0, False, False])
+        self.objects.append({"type": "sketch", "name": name, "visible": False, "parent": surface, "face": None,
+                             "sketch": d, "opacity": 1.0})
+        return len(self.objects) - 1
+
+    def extrude(self, name, sketch, height, cut=False, colour=(0.2, 0.2, 0.22), opacity=1.0):
+        d = {"type": "extrusion", "name": name, "visible": True, "parent": sketch, "height": float(height),
+             "opacity": opacity, "direction": "one", "cut": cut, "through": False, "to_surface": False,
+             "color": list(colour)}
+        if not cut:
+            d["material"] = "PLA"
+        self.objects.append(d)
+
+
+def build_project(disp):
+    p = Project()
+    em = disp.emitters
+    tall = disp.top - disp.bottom
+    face_dy, insert_dy = tall + 8.0, -(tall + 8.0)     # where the other parts lie, beside the separator
+
+    def rectangle(margin=2.0):
+        return [(x, y) for x, y in ((disp.cx - disp.hw - margin, disp.bottom - margin), (disp.cx + disp.hw + margin, disp.bottom - margin),
+                                    (disp.cx + disp.hw + margin, disp.top + margin), (disp.cx - disp.hw - margin, disp.top + margin))]
+
+    # -- separator (as seen from the front, board side on the bed)
+    p.extrude("Separator", p.sketch("separator outline", polygons=[disp.outline(RIM)]), GRID_T)
+    below = p.surface("Below the parts", -0.5)
+    p.extrude("Light chambers", p.sketch("chambers", below, polygons=list(disp.chambers.values())),
+              GRID_T + 1.0, cut=True)
+    p.extrude("Pillar holes", p.sketch("pillar holes", below, circles=[(s, PILLAR_HOLE_D) for s in disp.screws]),
+              GRID_T + 1.0, cut=True)
+
+    p.extrude("Light sensor tube", p.sketch("sensor tube", below, circles=[(disp.sensor, SENSOR_TUBE_D)]),
+              GRID_T + 1.0, cut=True)
+    p.extrude("Header pocket", p.sketch("header pocket", below, polygons=[disp.pocket()]), 0.5 + POCKET[2], cut=True)
+
+    # -- front panel, standing on its pillars, front side up
+    def face(q):
+        return (q[0], q[1] + face_dy)
+
+    p.extrude("Front panel", p.sketch("panel outline", polygons=[[face(v) for v in disp.outline()]]),
+              PILLAR_L + FACE_T)
+    p.extrude("Behind the panel, pillars stay",
+              p.sketch("all but the pillars", below, polygons=[[face(v) for v in rectangle()]],
+                       circles=[(face(s), PILLAR_D) for s in disp.screws]), 0.5 + PILLAR_L, cut=True)
+    p.extrude("Screw holes", p.sketch("screw holes", below, circles=[(face(s), PILOT_D) for s in disp.screws]),
+              0.5 + PILLAR_L, cut=True)
+    back = p.surface("Behind the plate", PILLAR_L - 0.5)
+    p.extrude("Openings",
+              p.sketch("openings", back,
+                       polygons=[[face(v) for v in c] for e in em.values() if not e["d"]
+                                 for c in e["letters"] or [e["window"]]],
+                       circles=[(face(e["led"]), e["d"]) for e in em.values() if e["d"]]),
+              FACE_T + 1.0, cut=True)
+    p.extrude("Light sensor hole", p.sketch("sensor hole", back, circles=[(face(disp.sensor), SENSOR_HOLE_D)]),
+              FACE_T + 1.0, cut=True)
+    notches = []
+    for a, b in disp.ties:
+        u, v = disp.tie(a, b)
+        notches.append([face(w) for w in strip(u, v, NOTCH_W, 0.75)])
+    words = [n for n, e in em.items() if e["letters"]]
+    recesses = [[face(v) for v in box(em[n]["window"], WORD_PLATE + PLAY)] for n in words]
+    p.extrude("Tie notches", p.sketch("notches", back, polygons=union(notches)), 0.5 + NOTCH_T, cut=True)
+    p.extrude("Recesses behind the words", p.sketch("word recesses", back, polygons=recesses),
+              0.5 + NOTCH_T, cut=True)
+
+    # -- transparent inserts (back side on the bed, seen from the front)
+    def ins(q):
+        return (q[0], q[1] + insert_dy)
+
+    reliefs = []
+    for group in ("digit1", "digit2", "digit3", "digit4", "colon"):
+        shapes, trim, over = [], [], []
+        for e in em.values():
+            if e["group"] != group:
+                continue
+            shapes.append(circle_poly(e["led"], e["d"] / 2 - PLAY) if e["d"] else offset(e["window"], -PLAY))
+        for a, b in disp.ties:
+            if em[a]["group"] == group:
+                u, v = disp.tie(a, b)
+                # thin everywhere outside the two openings' inserts (trimmed a hair into them)
+                ends = [offset(circle_poly(em[n]["led"], em[n]["d"] / 2 - PLAY) if em[n]["d"]
+                               else offset(em[n]["window"], -PLAY), -0.004) for n in (a, b)]
+                trim += ends
+                over.append(strip(u, v, TIE_W + 0.2, 0.45))
+                shapes.append(strip(u, v, TIE_W, 0.6))
+        if over:
+            unique = [t for i, t in enumerate(trim) if t not in trim[:i]]
+            reliefs += [[ins(w) for w in tidy(loop)] for loop in union(unique, windows=over)]
+        p.extrude("Insert " + group,
+                  p.sketch("insert " + group, polygons=[[ins(v) for v in loop] for loop in union(shapes)]),
+                  FACE_T, colour=(0.75, 0.9, 1.0), opacity=0.7)
+    thin = p.surface("Tie level", TIE_T)
+    p.extrude("Thin ties", p.sketch("over the ties", thin, polygons=reliefs), FACE_T, cut=True)
+
+    around, letters = [], []
+    for n in words:
+        p.extrude("Insert " + n, p.sketch("insert " + n, polygons=[[ins(v) for v in box(em[n]["window"], WORD_PLATE)]]),
+                  FACE_T, colour=(0.75, 0.9, 1.0), opacity=0.7)
+        around.append([ins(v) for v in box(em[n]["window"], WORD_PLATE + 0.3)])
+        letters += [[ins(v) for v in c] for opening in em[n]["letters"] for c in inset(opening, PLAY)]
+    p.extrude("Around the letters", p.sketch("letters", thin, polygons=around + letters), FACE_T, cut=True)
+
+    # -- case, front side towards the other parts
+    c = disp.case()
+    y0 = face_dy + disp.top + 10.0
+
+    def at(points):
+        return [(x + disp.cx, y + y0) for x, y in points]
+
+    h, w, q, back, t = c["half"], c["outer"], POST, CASE_DEPTH - CASE_WALL, POST_Y
+    r = 2.0
+    outer = [(cx + r * math.cos(math.radians(a0 + a)), cy + r * math.sin(math.radians(a0 + a)))
+             for cx, cy, a0 in ((w - r, CASE_DEPTH - r, 0), (-w + r, CASE_DEPTH - r, 90), (-w + r, r, 180), (w - r, r, 270))
+             for a in range(0, 91, 15)]
+    p.extrude("Case", p.sketch("case outline", polygons=[at(outer)]), c["top"], colour=(0.45, 0.47, 0.5))
+    room = [(-h, -1), (h, -1), (h, t), (h - q, t), (h - q, t + q), (h, t + q), (h, back - q), (h - q, back - q),
+            (h - q, back), (-h + q, back), (-h + q, back - q), (-h, back - q), (-h, t + q), (-h + q, t + q),
+            (-h + q, t), (-h, t)]
+    p.extrude("Inside of the case", p.sketch("room", p.surface("Floor", CASE_WALL), polygons=[at(room)]),
+              c["top"], cut=True)
+    g = c["groove"]
+    p.extrude("Groove for the front panel",
+              p.sketch("groove", p.surface("Bottom of the groove", CASE_WALL - CASE_GROOVE),
+                       polygons=[at([(-g, CASE_LIP), (g, CASE_LIP), (g, CASE_LIP + SLOT_T), (-g, CASE_LIP + SLOT_T)])]),
+              c["top"], cut=True)
+    posts = [(sx * (h - q / 2), y) for sx in (-1, 1) for y in (t + q / 2, back - q / 2)]
+    p.extrude("Lid screw holes", p.sketch("lid screws", p.surface("Bottom of the lid screws", c["top"] - POST_HOLE_L),
+                                          circles=[(v, POST_HOLE_D) for v in at(posts)]), POST_HOLE_L + 1.0, cut=True)
+    x0, x1 = JACK_X - JACK_W / 2, JACK_X + JACK_W / 2
+    p.extrude("Opening for the DC jack",
+              p.sketch("DC jack", p.surface("Bottom of the DC jack", c["top"] - JACK_DEEP),
+                       polygons=[at([(x0, back - 1), (x1, back - 1), (x1, CASE_DEPTH + 1), (x0, CASE_DEPTH + 1)])]),
+              JACK_DEEP + 1.0, cut=True)
+    return p
+
+
+# ------------------------------------------------------------------ files for the LED board
+def led_pads(centre, angle):
+    """The two pads of an LED turned by `angle` (degrees, counter-clockwise, 0: pad 1 on the left)."""
+    c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    one = (centre[0] - c * PAD_PITCH / 2, centre[1] - s * PAD_PITCH / 2)
+    two = (centre[0] + c * PAD_PITCH / 2, centre[1] + s * PAD_PITCH / 2)
+    h = PAD / 2
+    square = [(one[0] + h * (c * a - s * b), one[1] + h * (s * a + c * b)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    return one, two, (square, circle_poly(two, h, 24))
+
+
+def pads_clear(p, q):
+    if any(inside(v, q) for v in p) or any(inside(v, p) for v in q):
+        return False
+    return closest(p, q)[0] >= PAD_CLEARANCE
+
+
+def pad_angles(disp):
+    """A rotation for every LED so that no two pads come closer than PAD_CLEARANCE."""
+    names = list(disp.leds)
+    heads = [circle_poly(p, SCREW_HEAD_D / 2) for p in disp.screws] + list(led_pads(disp.sensor, 0)[2])
+    x0, x1 = disp.cx - disp.hw + RIM, disp.cx + disp.hw - RIM
+    choices = {}
+    for n in names:
+        led = disp.leds[n]
+        choices[n] = []
+        for angle in (0, 90, 180, 270, 45, 135, 225, 315, 15, 165, 30, 150, 60, 120, 75, 105):
+            pads = led_pads(led, angle)[2]
+            if all(pads_clear(pad, head) for pad in pads for head in heads) \
+                    and all(x0 + PAD_EDGE <= v[0] <= x1 - PAD_EDGE for pad in pads for v in pad):
+                choices[n].append((angle, pads))
+    near = {n: [m for m in names if m != n and math.dist(disp.leds[n], disp.leds[m]) < 6]
+            for n in names}
+    chosen, steps = {}, [0]
+
+    def place():
+        if len(chosen) == len(names):
+            return True
+        open_ones = {n: [c for c in choices[n]
+                         if all(pads_clear(a, b) for m in near[n] if m in chosen for a in c[1] for b in chosen[m][1])]
+                     for n in names if n not in chosen}
+        name = min(open_ones, key=lambda n: (len(open_ones[n]) > 1, -sum(m in chosen for m in near[n])))
+        for option in open_ones[name]:
+            steps[0] += 1
+            if steps[0] > 3000:
+                break
+            chosen[name] = option
+            if place():
+                return True
+            del chosen[name]
+        return False
+
+    if not place():
+        raise ValueError("no rotation of the LEDs keeps all pads apart")
+    return {n: chosen[n][0] for n in names}
+
+
+def write_board(disp, stem):
+    angles = {n: (a + 180) % 360 for n, a in pad_angles(disp).items()}      # common cathode: pad 1 faces the other way
+    with open(stem + "_leds.csv", "w", encoding="utf-8") as h:
+        h.write("name,x_mm,y_mm,rotation_deg,pad1_x_mm,pad1_y_mm\n")
+        for n, led in disp.leds.items():
+            one = led_pads(led, angles[n])[0]
+            h.write("%s,%.3f,%.3f,%d,%.3f,%.3f\n" % (n, led[0], led[1], angles[n], one[0], one[1]))
+        for i, (x, y) in enumerate(disp.screws, 1):
+            h.write("SCREW%d,%.3f,%.3f,,,\n" % (i, x, y))
+        h.write("HEADER,%.3f,%.3f,,,\n" % disp.header)
+        h.write("LUX,%.3f,%.3f,0,%.3f,%.3f\n" % (disp.sensor + led_pads(disp.sensor, 0)[0]))
+    out = ["0", "SECTION", "2", "ENTITIES"]
+    outline = disp.outline(RIM)
+    for i, a in enumerate(outline):
+        b = outline[(i + 1) % len(outline)]
+        out += ["0", "LINE", "8", "outline", "10", "%.4f" % a[0], "20", "%.4f" % a[1],
+                "11", "%.4f" % b[0], "21", "%.4f" % b[1]]
+    pocket = disp.pocket()
+    for a, b in zip(pocket, pocket[1:] + pocket[:1]):
+        out += ["0", "LINE", "8", "header", "10", "%.4f" % a[0], "20", "%.4f" % a[1],
+                "11", "%.4f" % b[0], "21", "%.4f" % b[1]]
+    for layer, points, r in (("screws", disp.screws, BOARD_HOLE_D / 2),
+                             ("leds", list(disp.leds.values()), 1.5),
+                             ("sensor", [disp.sensor], 1.5),
+                             ("pads", [q for n, led in disp.leds.items()
+                                       for q in led_pads(led, angles[n])[:2]] + list(led_pads(disp.sensor, 0)[:2]), PAD / 2)):
+        for x, y in points:
+            out += ["0", "CIRCLE", "8", layer, "10", "%.4f" % x, "20", "%.4f" % y, "40", "%.4f" % r]
+    out += ["0", "ENDSEC", "0", "EOF"]
+    with open(stem + "_pcb.dxf", "w", encoding="ascii") as h:
+        h.write("\n".join(out) + "\n")
+
+
+# ------------------------------------------------------------------ rebuild with SimpleCAD and export
+def export(project_file, stem, simplecad):
+    import numpy as np
+    cad = load_simplecad(simplecad)
+    win = cad.MainWindow()
+    with open(project_file, encoding="utf-8") as h:
+        objects = win._objects_from_data(json.load(h))
+    win.state["objects"] = objects
+    win._apply_cuts()
+    solids = {e["name"]: e["solid"] for e in objects if e["type"] == "extrusion" and not e.get("cut")}
+    ok = True
+    for name, (verts, tris) in solids.items():
+        v = np.asarray(verts, dtype=float)
+        closed = cad._mesh_is_closed(tris)
+        ok = ok and closed
+        print("%-14s closed %s, %6.2f cm3, %s" % (name, closed, abs(cad.mesh_volume(verts, tris)) / 1000,
+                                                  " x ".join("%.1f" % s for s in v.max(0) - v.min(0))))
+    win._write_step(stem + "_face.step", *solids["Front panel"])
+
+    def front_down(verts, tris):
+        """Turned over about the x axis, front side at z = 0."""
+        return [[float(x), -float(y), PILLAR_L + FACE_T - float(z)] for x, y, z in verts], tris
+
+    def merged(names):
+        verts, tris = [], []
+        for name in names:
+            v, t = solids[name]
+            first = len(verts)
+            verts += [list(map(float, q)) for q in v]
+            tris += [[int(i) + first for i in tri] for tri in t]
+        return verts, tris
+
+    win._write_stl(stem + "_face.stl", *front_down(*solids["Front panel"]))
+    win._write_step(stem + "_grid.step", *solids["Separator"])
+    win._write_stl(stem + "_grid.stl", *solids["Separator"])
+    win._write_step(stem + "_case.step", *solids["Case"])
+    v = np.asarray(solids["Case"][0], dtype=float)
+    win._write_stl(stem + "_case.stl", (v - [0, v[:, 1].min(), 0]).tolist(), solids["Case"][1])
+    verts, tris = merged([n for n in solids if n.startswith("Insert ")])
+    win._write_stl(stem + "_inserts.stl", verts, tris)
+    win._dirty = False
+    return ok, objects
+
+
+def main():
+    global SIMPLECAD
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--height", type=float, default=20.0, help="digit height in mm (default 20)")
+    ap.add_argument("--panel", type=float, nargs=2, metavar=("W", "H"),
+                    help="front panel in mm (default %g x %g at 20 mm digits, growing with them)" % PANEL)
+    ap.add_argument("--simplecad", default=SIMPLECAD, help="folder of SimpleCAD.py")
+    args = ap.parse_args()
+    SIMPLECAD = args.simplecad
+    disp = Display(args.height, args.panel)
+    bad = disp.check()
+    if bad:
+        print("this size does not work:")
+        print("  " + "\n  ".join(bad[:8]))
+        return 1
+    stem = os.path.join(HERE, "display_%g" % args.height)
+    project = stem + ".obj"
+    if os.path.exists(project):                    # never overwrite a project with the user's own assembly
+        with open(project, encoding="utf-8") as h:
+            if any(o.get("type") == "assembly" for o in json.load(h)["objects"]):
+                project = stem + "_new.obj"
+                print("%s.obj contains an assembly and stays as it is, writing %s" % (stem, project))
+                if os.path.exists(project):
+                    with open(project, encoding="utf-8") as g:
+                        if any(o.get("type") == "assembly" for o in json.load(g)["objects"]):
+                            print("that one contains an assembly too: rename or move it first")
+                            return 1
+    with open(project, "w", encoding="utf-8") as h:
+        json.dump({"format": "cad3d-project", "version": 1,
+                   "objects": build_project(disp).objects}, h, indent=1)
+    write_board(disp, stem)
+    print("front panel %g x %g mm, total thickness %g mm, %d LEDs"
+          % (2 * disp.hw, disp.top - disp.bottom, FACE_T + GRID_T, len(disp.leds)))
+    ok, _ = export(project, stem, args.simplecad)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    code = main()
+    sys.stdout.flush()
+    os._exit(code)

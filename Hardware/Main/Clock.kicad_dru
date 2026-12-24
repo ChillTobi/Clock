@@ -1,0 +1,42 @@
+(version 1)
+# Design rules of the clock main board. Later rules win over earlier ones.
+
+(rule "Signal tracks 0.2 mm"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.2mm) (opt 0.2mm)))
+
+(rule "5V: 1 mm, thin only for sense and pull-ups"
+	(condition "A.NetName == '5V'")
+	(constraint track_width (min 0.2mm) (opt 1mm)))
+
+(rule "Power tracks 1 mm"
+	(condition "A.NetName == 'VIN' || A.NetName == 'VGRID' || A.NetName == 'Net-(D14-K)'")
+	(constraint track_width (min 1mm) (opt 1mm)))
+
+(rule "Relay contacts 3 mm"
+	(condition "A.NetName == 'Net-(J10-Pin_*' || A.NetName == 'Net-(J11-Pin_*'")
+	(constraint track_width (min 3mm) (opt 3mm)))
+
+(rule "Copper to board edge 0.2 mm"
+	(constraint edge_clearance (min 0.2mm)))
+
+(rule "Vias 0.6 / 0.3 mm"
+	(condition "A.Type == 'Via'")
+	(constraint via_diameter (min 0.6mm) (opt 0.6mm))
+	(constraint hole_size (min 0.3mm) (opt 0.3mm) (max 0.4mm)))
+
+(rule "GND vias without thermal"
+	(condition "A.Type == 'Via'")
+	(constraint zone_connection solid))
+
+(rule "GND pads with thermal"
+	(condition "A.Type == 'Pad' && A.NetName == 'GND'")
+	(constraint zone_connection thermal_reliefs))
+
+(rule "JLCPCB: pad hole to other copper"
+	(condition "A.Type == 'Pad'")
+	(constraint hole_clearance (min 0.28mm)))
+
+(rule "JLCPCB: pad hole to pad hole"
+	(condition "A.Type == 'Pad' && B.Type == 'Pad'")
+	(constraint hole_to_hole (min 0.45mm)))

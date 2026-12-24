@@ -1,0 +1,6808 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "ceeebf7f-ed03-58a4-8512-935965c20cd0")
+	(paper "A3")
+	(title_block
+		(title "Clock LED board")
+		(date "2026-12-23")
+		(rev "2.0")
+		(comment 1 "46 LEDs and a light sensor behind the printed front panel, positions from Mechanics/make_display.py")
+	)
+	(lib_symbols
+		(symbol "Connector_Generic:Conn_02x09_Odd_Even"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(embedded_fonts no)
+			(property "Reference" "J"
+				(at 1.27 12.7 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_02x09_Odd_Even"
+				(at 1.27 -12.7 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, double row, 02x09, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_2x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_02x09_Odd_Even_1_1"
+				(rectangle
+					(start -1.27 11.43)
+					(end 3.81 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 10.287)
+					(end 0 10.033)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 7.747)
+					(end 0 7.493)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 5.207)
+					(end 0 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -7.493)
+					(end 0 -7.747)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -10.033)
+					(end 0 -10.287)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 10.287)
+					(end 2.54 10.033)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 7.747)
+					(end 2.54 7.493)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 5.207)
+					(end 2.54 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 2.667)
+					(end 2.54 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 0.127)
+					(end 2.54 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -2.413)
+					(end 2.54 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -4.953)
+					(end 2.54 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -7.493)
+					(end 2.54 -7.747)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -10.033)
+					(end 2.54 -10.287)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 10.16 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 10.16 180)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 7.62 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 7.62 180)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 5.08 0)
+					(length 3.81)
+					(name "Pin_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 5.08 180)
+					(length 3.81)
+					(name "Pin_6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 2.54 180)
+					(length 3.81)
+					(name "Pin_8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 0 180)
+					(length 3.81)
+					(name "Pin_10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -2.54 180)
+					(length 3.81)
+					(name "Pin_12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -5.08 180)
+					(length 3.81)
+					(name "Pin_14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -7.62 0)
+					(length 3.81)
+					(name "Pin_15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -7.62 180)
+					(length 3.81)
+					(name "Pin_16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -10.16 0)
+					(length 3.81)
+					(name "Pin_17"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "17"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -10.16 180)
+					(length 3.81)
+					(name "Pin_18"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "18"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Device:LED"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(embedded_fonts no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "LED"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Light emitting diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=K 2=A"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "LED diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "LED* LED_SMD:* LED_THT:*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "LED_0_1"
+				(polyline
+					(pts
+						(xy -3.048 -0.762)
+						(xy -4.572 -2.286)
+						(xy -3.81 -2.286)
+						(xy -4.572 -2.286)
+						(xy -4.572 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 -0.762)
+						(xy -3.302 -2.286)
+						(xy -2.54 -2.286)
+						(xy -3.302 -2.286)
+						(xy -3.302 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 0)
+						(xy 1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 -1.27)
+						(xy -1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.27)
+						(xy 1.27 1.27)
+						(xy -1.27 0)
+						(xy 1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "LED_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Sensor_Optical:SFH309"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(embedded_fonts no)
+			(property "Reference" "Q"
+				(at 5.08 1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "SFH309"
+				(at 5.08 -1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "LED_THT:LED_D3.0mm_Clear"
+				(at 12.192 -3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "http://www.osram-os.com/Graphics/XPic2/00101811_0.pdf/SFH%20309,%20SFH%20309%20FA,%20Lead%20(Pb)%20Free%20Product%20-%20RoHS%20Compliant.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Phototransistor NPN"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "npn phototransistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "LED*3.0mm*Clear*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SFH309_0_1"
+				(polyline
+					(pts
+						(xy -3.81 3.175)
+						(xy -1.905 1.27)
+						(xy -1.905 1.905)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.175 4.445)
+						(xy -1.27 2.54)
+						(xy -1.27 3.175)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.905 1.27)
+						(xy -2.54 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 2.54)
+						(xy -1.905 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 1.905)
+						(xy 0.635 -1.905)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 0.635)
+						(xy 2.54 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 -0.635)
+						(xy 2.54 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 1.27 0)
+					(radius 2.8194)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.778)
+						(xy 1.778 -1.27)
+						(xy 2.286 -2.286)
+						(xy 1.27 -1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "SFH309_1_1"
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "C"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "E"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "power:+5V"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(embedded_fonts no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "+5V"
+				(at 0 3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+5V\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "+5V_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+5V_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "power:GND"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(embedded_fonts no)
+			(property "Reference" "#PWR"
+				(at 0 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "GND"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "GND_0_1"
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 -1.27)
+						(xy 1.27 -1.27)
+						(xy 0 -2.54)
+						(xy -1.27 -1.27)
+						(xy 0 -1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "GND_1_1"
+				(pin power_in line
+					(at 0 0 270)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "power:PWR_FLAG"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(embedded_fonts no)
+			(property "Reference" "#FLG"
+				(at 0 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "PWR_FLAG"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Special symbol for telling ERC where power comes from"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "flag power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_0"
+				(pin power_out line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_1"
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 1.27)
+						(xy -1.016 1.905)
+						(xy 0 2.54)
+						(xy 1.016 1.905)
+						(xy 0 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+		)
+	)
+	(junction
+		(at 50.8 124.46)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "dce5c95d-e6f3-521c-ba99-d2fa397f3d34")
+	)
+	(junction
+		(at 73.66 124.46)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5a8c15ab-e11b-5f74-9660-9fbfc6b40b55")
+	)
+	(junction
+		(at 81.28 111.76)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "43c58943-9d72-503c-80f5-2c9ca0e19a0e")
+	)
+	(junction
+		(at 133.35 58.42)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "16cc8094-2f61-587d-9b81-52b00d89d60f")
+	)
+	(junction
+		(at 133.35 81.28)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1c7b29ba-e99d-5b31-8a6c-6af937ed2baf")
+	)
+	(junction
+		(at 133.35 104.14)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "4552fe50-5aa7-5eb7-ad08-ae630fae3d5b")
+	)
+	(junction
+		(at 133.35 127)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8dec88fe-9014-5a7b-aae4-397be93ca2ff")
+	)
+	(junction
+		(at 133.35 149.86)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a89d1352-370b-573c-8fef-51bd6bbf61e7")
+	)
+	(junction
+		(at 133.35 172.72)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "84982f5c-50ff-57cf-8c3d-a2f8f20dd098")
+	)
+	(junction
+		(at 133.35 195.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "6e58b24e-4370-581d-8864-574e713c0078")
+	)
+	(junction
+		(at 133.35 218.44)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e0c9212c-a25d-52e4-8b8f-7ca1f736fe3d")
+	)
+	(junction
+		(at 140.97 50.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "dcde2761-428d-55d8-96c7-9187d8f03b89")
+	)
+	(junction
+		(at 140.97 73.66)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "cebd306f-8934-52f6-97df-ddeb64b0e8a5")
+	)
+	(junction
+		(at 140.97 96.52)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "2b7dcfd8-d0e8-5d2e-903c-27a2c7e35ea4")
+	)
+	(junction
+		(at 140.97 119.38)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "50cfd235-8e57-5740-a1d4-0e32eec506e2")
+	)
+	(junction
+		(at 140.97 142.24)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1d655e96-e49d-549e-b947-78d3a7e7079f")
+	)
+	(junction
+		(at 140.97 165.1)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "14846d5e-761b-57fe-a41e-65de767c88b3")
+	)
+	(junction
+		(at 140.97 187.96)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f4a2cbff-feb2-5f47-861b-4e1cd26d8e5f")
+	)
+	(junction
+		(at 173.99 58.42)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7a8853c3-9db9-5805-9893-9e3d2c43d559")
+	)
+	(junction
+		(at 173.99 81.28)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ac9cc79c-3782-5894-8859-3633db2e9a3f")
+	)
+	(junction
+		(at 173.99 104.14)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c905c392-2ae0-5072-9dbb-88273d64d69a")
+	)
+	(junction
+		(at 173.99 127)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "32c4e7e2-2aa5-531a-9d5f-3042ebfc0d86")
+	)
+	(junction
+		(at 173.99 149.86)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "fbb77417-8150-52d4-9081-8872672569b0")
+	)
+	(junction
+		(at 173.99 172.72)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "153475b5-9c05-5de1-919d-70244264d2d4")
+	)
+	(junction
+		(at 173.99 195.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "90fe94a8-5b7b-5238-9ba1-42a7bae635ce")
+	)
+	(junction
+		(at 173.99 218.44)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "cddadd45-28a3-50df-a117-5e9217b86111")
+	)
+	(junction
+		(at 181.61 50.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1737eca8-e11b-572d-8824-205b1465d5af")
+	)
+	(junction
+		(at 181.61 73.66)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "cfe0fac9-794a-5b31-a62a-4e802f1b8c5b")
+	)
+	(junction
+		(at 181.61 96.52)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "dbe60ee9-aa71-5572-acbc-d8bfbb40c928")
+	)
+	(junction
+		(at 181.61 119.38)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "2ee22732-f7be-548e-b319-34a2b36755a5")
+	)
+	(junction
+		(at 181.61 142.24)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9ee7ae5e-e749-5f31-98c1-a00f9a4d8e13")
+	)
+	(junction
+		(at 181.61 165.1)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ec19667a-ab52-572c-9708-5b8cb36c1bd0")
+	)
+	(junction
+		(at 181.61 187.96)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5a2cbec3-1461-59a8-895c-41e952304957")
+	)
+	(junction
+		(at 214.63 58.42)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9bb6d442-0331-50de-bab5-29d6e7556120")
+	)
+	(junction
+		(at 214.63 81.28)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "38e97387-c030-5d27-8d8a-9315ab3fc9ab")
+	)
+	(junction
+		(at 214.63 104.14)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ff284aef-5984-5846-9e3c-2c048c1bb9e6")
+	)
+	(junction
+		(at 214.63 127)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "58b7bac6-73f6-5212-82c0-6a9606ac0b55")
+	)
+	(junction
+		(at 214.63 149.86)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9ef5cb2d-2a67-5cc4-9adb-ff9a88e11fa8")
+	)
+	(junction
+		(at 214.63 172.72)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "30e47677-45d3-5ed6-ae26-b9d40abbdfd2")
+	)
+	(junction
+		(at 214.63 195.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f32134a4-b39f-58fe-9dc0-41c82490c243")
+	)
+	(junction
+		(at 214.63 218.44)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "11f4b32b-85b1-5677-8681-3a70b26d01e4")
+	)
+	(junction
+		(at 222.25 50.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "0321042a-df59-54a5-a291-297f0008e57d")
+	)
+	(junction
+		(at 222.25 73.66)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "cc7501d1-be56-592c-ad04-7ca0afa8805d")
+	)
+	(junction
+		(at 222.25 96.52)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "3217fe47-098c-5307-809a-fb7a4da4a8af")
+	)
+	(junction
+		(at 222.25 119.38)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "36a9116c-4118-5b2b-b8df-a82b632d817c")
+	)
+	(junction
+		(at 222.25 142.24)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "642dfc2c-cdc0-533b-8377-5dd24fd23a7d")
+	)
+	(junction
+		(at 222.25 165.1)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b5df3a04-c12c-5780-b618-b598fc673082")
+	)
+	(junction
+		(at 222.25 187.96)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a63fa788-949d-5475-9cdd-70dc39197caf")
+	)
+	(junction
+		(at 255.27 58.42)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "42b777f6-001e-5bcd-9d68-3cfbb6bff9b7")
+	)
+	(junction
+		(at 255.27 81.28)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8710b15d-62af-56bd-8a10-4bd0f329bb18")
+	)
+	(junction
+		(at 255.27 104.14)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c98d2bc6-f1ee-5cb2-81cd-2324ec1f4e38")
+	)
+	(junction
+		(at 255.27 127)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "2a7e2da5-0165-5bdc-9413-33bb6934053c")
+	)
+	(junction
+		(at 255.27 149.86)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "db12535a-cda1-5ede-9a60-3702581d4a02")
+	)
+	(junction
+		(at 255.27 172.72)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "14270691-0035-5579-a0ae-5a9a103bba79")
+	)
+	(junction
+		(at 255.27 195.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "012b1816-6941-5539-a3e9-44d04b42fea5")
+	)
+	(junction
+		(at 262.89 50.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a05f488d-6f0c-5a80-a7f9-acb541b124a8")
+	)
+	(junction
+		(at 262.89 73.66)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1fb5dadc-653a-5534-88b0-ef2d5b6d24be")
+	)
+	(junction
+		(at 262.89 96.52)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b7ede301-d94e-5d6a-b0e1-c5c4d2d7a62a")
+	)
+	(junction
+		(at 262.89 119.38)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7bf1e691-30d7-54da-a79b-333b0d9c83e8")
+	)
+	(junction
+		(at 262.89 142.24)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "6da5d973-a314-5343-ae82-daa5f11b7fc0")
+	)
+	(junction
+		(at 262.89 165.1)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "de1ed7c7-fa12-5065-81f1-632f35228cb3")
+	)
+	(junction
+		(at 262.89 187.96)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "552d7c66-22e4-5e6b-a118-98fc68ed6c76")
+	)
+	(junction
+		(at 295.91 58.42)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a266d958-8459-5964-8bd6-ba134ff001df")
+	)
+	(junction
+		(at 295.91 81.28)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "103d18f0-382b-567b-bff6-6f626ecb025a")
+	)
+	(junction
+		(at 295.91 104.14)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "fbf1ffe5-aa81-5f17-9cd4-48396fc730ac")
+	)
+	(junction
+		(at 295.91 127)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "2e805a81-7d96-5ee5-a92f-dd0d819fde1c")
+	)
+	(junction
+		(at 295.91 149.86)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c6d32e9b-5a95-5fe4-ab31-1a9b18c2aef9")
+	)
+	(junction
+		(at 295.91 172.72)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "0d9cf706-cf1a-548c-9c67-b773f517403e")
+	)
+	(junction
+		(at 295.91 195.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "4204af36-35ac-57ad-a94b-03ad1fd60d98")
+	)
+	(junction
+		(at 303.53 50.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b2b745e5-79f0-5d0e-bb92-b65ff4d10427")
+	)
+	(junction
+		(at 303.53 73.66)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "243defd6-14ac-527d-ab1b-72189291cc90")
+	)
+	(junction
+		(at 303.53 96.52)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "917ff034-5c31-5d36-acf9-7968b2f5e454")
+	)
+	(junction
+		(at 303.53 119.38)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "77b40182-8945-5592-b352-4e64466194ab")
+	)
+	(junction
+		(at 303.53 142.24)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "6f1ed137-108b-5555-820b-29a002e6ee4d")
+	)
+	(junction
+		(at 303.53 165.1)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c3fe804e-aac6-571f-92ad-f4ac3f63d410")
+	)
+	(junction
+		(at 344.17 50.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8a2f3c6b-3cb8-517c-a851-9ebeb9509cdb")
+	)
+	(junction
+		(at 344.17 73.66)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1cd56ec0-cd56-5351-9f3e-0b01d3f21183")
+	)
+	(junction
+		(at 344.17 96.52)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e908279e-4380-5ef3-9925-89c61ad68217")
+	)
+	(junction
+		(at 344.17 119.38)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1f127b43-c7c8-54ca-92c3-be3bb6a6eaad")
+	)
+	(junction
+		(at 344.17 142.24)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "557cc65f-57c2-51f2-acc5-4400228892e6")
+	)
+	(junction
+		(at 344.17 165.1)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7642ebb7-496e-5797-a1a0-d4ffd4e0e27b")
+	)
+	(wire
+		(pts
+			(xy 133.35 50.8)
+			(xy 133.35 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a0b144c6-2deb-5a96-a8f0-d19390cfb15d")
+	)
+	(wire
+		(pts
+			(xy 173.99 50.8)
+			(xy 173.99 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5ff544b1-1a3f-514d-81e9-5f049c564455")
+	)
+	(wire
+		(pts
+			(xy 214.63 50.8)
+			(xy 214.63 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "af34f634-7553-54b6-a7db-0e9f5e033def")
+	)
+	(wire
+		(pts
+			(xy 255.27 50.8)
+			(xy 255.27 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9259dfc4-3887-50be-afbe-3520d1bb4c06")
+	)
+	(wire
+		(pts
+			(xy 295.91 50.8)
+			(xy 295.91 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "be863a6b-16b0-5caa-8c0c-2408e575f954")
+	)
+	(wire
+		(pts
+			(xy 336.55 50.8)
+			(xy 336.55 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b055e65e-2872-5e9e-b4b3-b646b024094d")
+	)
+	(wire
+		(pts
+			(xy 121.92 58.42)
+			(xy 336.55 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4ec5ac1f-a4cd-5d9e-afa7-81b510af1378")
+	)
+	(wire
+		(pts
+			(xy 133.35 73.66)
+			(xy 133.35 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "95abfddb-f36c-5bbb-b94f-968b08309d8c")
+	)
+	(wire
+		(pts
+			(xy 173.99 73.66)
+			(xy 173.99 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e452ad98-f1f1-5a78-a30b-819ef6b488e6")
+	)
+	(wire
+		(pts
+			(xy 214.63 73.66)
+			(xy 214.63 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dc422a17-84e3-5137-a78a-68fc1a14263e")
+	)
+	(wire
+		(pts
+			(xy 255.27 73.66)
+			(xy 255.27 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d3488119-6909-5fe0-aa7d-c2478b083df1")
+	)
+	(wire
+		(pts
+			(xy 295.91 73.66)
+			(xy 295.91 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0cfaf25c-64c2-5d4f-8f40-778ff3702383")
+	)
+	(wire
+		(pts
+			(xy 336.55 73.66)
+			(xy 336.55 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "098ae4c0-d994-54ce-b4f0-1ccf3414923e")
+	)
+	(wire
+		(pts
+			(xy 121.92 81.28)
+			(xy 336.55 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "073b45e3-f25c-5fa9-b936-be18b5280e94")
+	)
+	(wire
+		(pts
+			(xy 133.35 96.52)
+			(xy 133.35 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b80abdbc-aba3-51e7-9935-7c37413da6b8")
+	)
+	(wire
+		(pts
+			(xy 173.99 96.52)
+			(xy 173.99 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9aee61ce-a82f-5e68-9c5c-c1b5f2e98c94")
+	)
+	(wire
+		(pts
+			(xy 214.63 96.52)
+			(xy 214.63 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "071495d3-d015-58f3-8e69-e9916af6eeca")
+	)
+	(wire
+		(pts
+			(xy 255.27 96.52)
+			(xy 255.27 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8906b568-bbb2-5b31-94de-61c2e2811983")
+	)
+	(wire
+		(pts
+			(xy 295.91 96.52)
+			(xy 295.91 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f14b5891-7417-5714-bc07-5157617ec615")
+	)
+	(wire
+		(pts
+			(xy 336.55 96.52)
+			(xy 336.55 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dd4111f1-97bc-5952-8118-2aa871621f45")
+	)
+	(wire
+		(pts
+			(xy 121.92 104.14)
+			(xy 336.55 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "12a85f69-6bf8-560e-92f1-1fba41d605a2")
+	)
+	(wire
+		(pts
+			(xy 133.35 119.38)
+			(xy 133.35 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6e2a5931-8e89-5db2-a5bb-4359a9b7fad7")
+	)
+	(wire
+		(pts
+			(xy 173.99 119.38)
+			(xy 173.99 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d672c56f-d679-54dc-baac-a47d7971441d")
+	)
+	(wire
+		(pts
+			(xy 214.63 119.38)
+			(xy 214.63 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "97902f6f-604c-5d21-baac-420551e7914f")
+	)
+	(wire
+		(pts
+			(xy 255.27 119.38)
+			(xy 255.27 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c67fe1c0-0a54-5e9d-9cec-4f8fb9f611a7")
+	)
+	(wire
+		(pts
+			(xy 295.91 119.38)
+			(xy 295.91 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "42b53b04-e077-52ae-abf7-2ebcfea213d4")
+	)
+	(wire
+		(pts
+			(xy 336.55 119.38)
+			(xy 336.55 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8a7b43f9-3414-55e7-a95c-e25c355b138b")
+	)
+	(wire
+		(pts
+			(xy 121.92 127)
+			(xy 336.55 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aba8c1a3-dbe2-5434-893f-5e8392a0098f")
+	)
+	(wire
+		(pts
+			(xy 133.35 142.24)
+			(xy 133.35 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "723bc843-9360-591d-bf85-df402d7411bc")
+	)
+	(wire
+		(pts
+			(xy 173.99 142.24)
+			(xy 173.99 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "84e6b85e-74c2-5505-8a88-4fed46e338c4")
+	)
+	(wire
+		(pts
+			(xy 214.63 142.24)
+			(xy 214.63 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9e868c1d-c1ac-5c6d-9286-d7a763946072")
+	)
+	(wire
+		(pts
+			(xy 255.27 142.24)
+			(xy 255.27 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5146cc4b-93de-5789-9daf-aea2914548e9")
+	)
+	(wire
+		(pts
+			(xy 295.91 142.24)
+			(xy 295.91 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1c036495-a5ae-5a7a-8cac-06c1ac138d75")
+	)
+	(wire
+		(pts
+			(xy 336.55 142.24)
+			(xy 336.55 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c41439a2-9e12-5f5e-b803-7b8630067ef9")
+	)
+	(wire
+		(pts
+			(xy 121.92 149.86)
+			(xy 336.55 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ef4e7394-22b0-548b-86ab-a419bf7daf80")
+	)
+	(wire
+		(pts
+			(xy 133.35 165.1)
+			(xy 133.35 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b50938a1-e7d8-5242-b7ce-3940fa934851")
+	)
+	(wire
+		(pts
+			(xy 173.99 165.1)
+			(xy 173.99 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "154e4b69-5247-5897-91f9-785b788e3379")
+	)
+	(wire
+		(pts
+			(xy 214.63 165.1)
+			(xy 214.63 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "58698924-505a-5596-83c0-0783b0dd5ce7")
+	)
+	(wire
+		(pts
+			(xy 255.27 165.1)
+			(xy 255.27 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e6380b23-e1b5-5cd5-bb07-57f5f892a8b1")
+	)
+	(wire
+		(pts
+			(xy 295.91 165.1)
+			(xy 295.91 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2b4d365b-3497-5576-847b-1017a7453747")
+	)
+	(wire
+		(pts
+			(xy 336.55 165.1)
+			(xy 336.55 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c6cbc8af-f1f1-5487-9e13-8dd5815a8d03")
+	)
+	(wire
+		(pts
+			(xy 121.92 172.72)
+			(xy 336.55 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "046d13ff-cf1c-5f56-87fc-509a5814b97f")
+	)
+	(wire
+		(pts
+			(xy 133.35 187.96)
+			(xy 133.35 195.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b42a8b92-9fa3-53ba-98b4-7c7ac0b769b3")
+	)
+	(wire
+		(pts
+			(xy 173.99 187.96)
+			(xy 173.99 195.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dba2e8fa-4e3e-55a9-852d-27e8c4098b51")
+	)
+	(wire
+		(pts
+			(xy 214.63 187.96)
+			(xy 214.63 195.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "52df1955-679d-58b8-8d76-c802fb0c9e0f")
+	)
+	(wire
+		(pts
+			(xy 255.27 187.96)
+			(xy 255.27 195.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1646c5ed-ba84-593d-9156-44b2aa6a85e9")
+	)
+	(wire
+		(pts
+			(xy 295.91 187.96)
+			(xy 295.91 195.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2d137671-d6d3-502e-a8d2-4cdde1402385")
+	)
+	(wire
+		(pts
+			(xy 336.55 187.96)
+			(xy 336.55 195.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "12a1d0e1-9336-56f3-a384-65416b9f90e2")
+	)
+	(wire
+		(pts
+			(xy 121.92 195.58)
+			(xy 336.55 195.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "56c3ce4d-71ff-5e3a-ad97-5f70da387f4e")
+	)
+	(wire
+		(pts
+			(xy 133.35 210.82)
+			(xy 133.35 218.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "01c5c2df-32a8-50c8-ba36-9acdb8372101")
+	)
+	(wire
+		(pts
+			(xy 173.99 210.82)
+			(xy 173.99 218.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2567f02b-e19a-5012-b98a-95ae1da32358")
+	)
+	(wire
+		(pts
+			(xy 214.63 210.82)
+			(xy 214.63 218.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9cc54557-ebcf-55a5-a1d2-2125503fa7e7")
+	)
+	(wire
+		(pts
+			(xy 255.27 210.82)
+			(xy 255.27 218.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "da7948e4-5873-5c75-8473-5527c6afaecf")
+	)
+	(wire
+		(pts
+			(xy 121.92 218.44)
+			(xy 255.27 218.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0eb0cd54-ea4f-5963-adb7-93c0c866d6f2")
+	)
+	(wire
+		(pts
+			(xy 140.97 38.1)
+			(xy 140.97 210.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "39594853-1083-53cf-850d-55a68bd7497c")
+	)
+	(wire
+		(pts
+			(xy 181.61 38.1)
+			(xy 181.61 210.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7a0d208f-8a67-5ff9-ba57-a2e457ead634")
+	)
+	(wire
+		(pts
+			(xy 222.25 38.1)
+			(xy 222.25 210.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "35037a35-8d73-559e-a87f-a122e75151ea")
+	)
+	(wire
+		(pts
+			(xy 262.89 38.1)
+			(xy 262.89 210.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4d29d061-209f-5ae7-b255-e206320c478e")
+	)
+	(wire
+		(pts
+			(xy 303.53 38.1)
+			(xy 303.53 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b1ea1e27-8d8b-56e3-85a1-d3f774ea5005")
+	)
+	(wire
+		(pts
+			(xy 344.17 38.1)
+			(xy 344.17 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "054cf78b-d47a-55d7-bdfb-8fffe72db96c")
+	)
+	(wire
+		(pts
+			(xy 55.88 91.44)
+			(xy 50.8 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1d29f714-4605-55f7-a845-8c55c1265835")
+	)
+	(wire
+		(pts
+			(xy 68.58 91.44)
+			(xy 73.66 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2cb9b0bd-1c7f-531d-b54f-6a82df1fe74e")
+	)
+	(wire
+		(pts
+			(xy 55.88 93.98)
+			(xy 50.8 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "20fc1410-4c46-5421-a2e8-e4607a260a1d")
+	)
+	(wire
+		(pts
+			(xy 68.58 93.98)
+			(xy 73.66 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ffb164a9-d723-589b-a1e0-da9894da4f71")
+	)
+	(wire
+		(pts
+			(xy 55.88 96.52)
+			(xy 50.8 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f1bb2921-e56a-57c6-9590-a605b3eff6f7")
+	)
+	(wire
+		(pts
+			(xy 68.58 96.52)
+			(xy 73.66 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "28e32443-6833-50dc-91e7-de4264aa36ff")
+	)
+	(wire
+		(pts
+			(xy 55.88 99.06)
+			(xy 50.8 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e0266ed5-1b2e-5862-9ba4-dedf6baa628a")
+	)
+	(wire
+		(pts
+			(xy 68.58 99.06)
+			(xy 73.66 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3393d53a-bbd5-593e-ad6c-1cd73a5b7eab")
+	)
+	(wire
+		(pts
+			(xy 55.88 101.6)
+			(xy 50.8 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e45cd306-81e8-5c89-9dee-028e9942a449")
+	)
+	(wire
+		(pts
+			(xy 68.58 101.6)
+			(xy 73.66 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b698b295-99f0-5e16-9cb8-86822091b812")
+	)
+	(wire
+		(pts
+			(xy 55.88 104.14)
+			(xy 50.8 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b5e7610e-11b7-5486-a8df-21056621b051")
+	)
+	(wire
+		(pts
+			(xy 68.58 104.14)
+			(xy 73.66 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6868771f-0ae3-5dd0-80ee-cad2f00a5bfb")
+	)
+	(wire
+		(pts
+			(xy 55.88 106.68)
+			(xy 50.8 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e20b6094-6173-5252-a618-46508bed0b79")
+	)
+	(wire
+		(pts
+			(xy 68.58 106.68)
+			(xy 73.66 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9af5515f-6f11-513c-9a0a-ca4b3281cce4")
+	)
+	(wire
+		(pts
+			(xy 55.88 109.22)
+			(xy 50.8 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "29ee93ed-4521-51b8-9e6b-c038314325d5")
+	)
+	(wire
+		(pts
+			(xy 50.8 109.22)
+			(xy 50.8 124.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "66c477c2-3226-58b6-913d-781ea37fcf3e")
+	)
+	(wire
+		(pts
+			(xy 68.58 109.22)
+			(xy 73.66 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b0f5e2a0-903e-56fc-8f41-08b7599036b0")
+	)
+	(wire
+		(pts
+			(xy 73.66 109.22)
+			(xy 73.66 124.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a4700d1b-4f4b-50ba-b1a4-5199a3e4090a")
+	)
+	(wire
+		(pts
+			(xy 73.66 124.46)
+			(xy 50.8 124.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "75d380e6-ad21-566d-a637-051440a806d3")
+	)
+	(wire
+		(pts
+			(xy 55.88 111.76)
+			(xy 43.18 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9616d395-e22f-529b-a395-b49b5eb1cb14")
+	)
+	(wire
+		(pts
+			(xy 68.58 111.76)
+			(xy 81.28 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d319c375-4221-5377-9c6e-5c9c545d9514")
+	)
+	(wire
+		(pts
+			(xy 81.28 111.76)
+			(xy 91.44 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "875fdf62-bc86-53b5-ac97-28fccd26f3f4")
+	)
+	(wire
+		(pts
+			(xy 63.5 170.18)
+			(xy 63.5 165.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9766fc29-9842-5203-8693-0992892e146f")
+	)
+	(wire
+		(pts
+			(xy 63.5 180.34)
+			(xy 63.5 185.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "175286c9-a9ea-5370-a2cf-a4cb8cdce5ac")
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 137.16 50.8 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f0f6b669-4e54-5b1c-9ef8-ae414a1e023d")
+		(property "Reference" "D1"
+			(at 137.16 45.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1A"
+			(at 137.16 47.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 137.16 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 137.16 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 137.16 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e799af93-03e1-5b39-aa4f-55a619d00268")
+		)
+		(pin "2"
+			(uuid "69f3bdfa-635b-5a85-a750-dabd1bd6fae6")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 177.8 50.8 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d667adc2-ba3f-540a-9a7b-0b10a4f6ec3e")
+		(property "Reference" "D9"
+			(at 177.8 45.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "2A"
+			(at 177.8 47.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 177.8 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 177.8 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 177.8 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e1a27f8f-29a5-5080-9721-4475b9420fd5")
+		)
+		(pin "2"
+			(uuid "f3bfe70a-42cd-50a0-8e37-dc36e24a6234")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 218.44 50.8 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "42c1abad-438e-5b75-b93d-f3c02d7ce4fc")
+		(property "Reference" "D17"
+			(at 218.44 45.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "3A"
+			(at 218.44 47.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 218.44 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 218.44 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 218.44 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3a18907e-939e-5d0c-a02c-eb0f910c3ee7")
+		)
+		(pin "2"
+			(uuid "cf4e3e05-9bc5-5043-87a8-22f9cbb3c58c")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D17")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 259.08 50.8 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "023b74ef-98ed-506b-8f9e-b5387f688041")
+		(property "Reference" "D25"
+			(at 259.08 45.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "4A"
+			(at 259.08 47.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 259.08 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 259.08 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 259.08 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "16bc601c-edbe-5dfc-9016-817e56d43df6")
+		)
+		(pin "2"
+			(uuid "15e9594d-b1a5-5887-9b0f-9c376a46e2fb")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D25")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 299.72 50.8 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "2e91bdea-a81c-5dc0-b911-a7e7af57cd27")
+		(property "Reference" "D33"
+			(at 299.72 45.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "COL_TOP"
+			(at 299.72 47.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 299.72 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 299.72 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "37feb280-2183-52d9-8ce8-9559fd84c97d")
+		)
+		(pin "2"
+			(uuid "7a171c90-cc40-5ec8-af78-e3be2285ec0f")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D33")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 340.36 50.8 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "338f8555-5fd0-5892-89f6-0f535f18166b")
+		(property "Reference" "D40"
+			(at 340.36 45.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MO"
+			(at 340.36 47.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 340.36 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 340.36 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a01015b1-1e93-5f0f-ab61-69de0ea473dd")
+		)
+		(pin "2"
+			(uuid "1230515d-4e44-5eec-a6a7-f5303f97856f")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D40")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "A_SEG_A"
+		(at 121.92 58.42 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "ee40e6f5-b76e-5e33-9f69-fd70dcf54dab")
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 137.16 73.66 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ccbd13f8-0bd3-5be9-9b99-fbdf50b03649")
+		(property "Reference" "D2"
+			(at 137.16 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1B"
+			(at 137.16 70.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 137.16 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 137.16 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 137.16 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e43ea2f0-cdc9-5771-b996-e70e9620b9ae")
+		)
+		(pin "2"
+			(uuid "11be0f86-28cb-56ba-9873-d8260d7096fa")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 177.8 73.66 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "16cb3f28-68b2-545c-814e-6cd3ce4230c5")
+		(property "Reference" "D10"
+			(at 177.8 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "2B"
+			(at 177.8 70.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 177.8 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 177.8 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 177.8 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d3e8cb0d-e64c-5c06-a394-54cdae91604a")
+		)
+		(pin "2"
+			(uuid "8fdd31ba-f5d1-57bc-9d88-955674f5c349")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 218.44 73.66 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "99ab9f72-62cc-557a-8277-02952db0278a")
+		(property "Reference" "D18"
+			(at 218.44 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "3B"
+			(at 218.44 70.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 218.44 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 218.44 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 218.44 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bfc456ac-fc44-5611-a46d-d6e3f7abb618")
+		)
+		(pin "2"
+			(uuid "e785a190-c03f-5c09-ab55-16e3e0860b10")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D18")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 259.08 73.66 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9af3d71a-0043-5845-a56f-d36d57cde5bc")
+		(property "Reference" "D26"
+			(at 259.08 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "4B"
+			(at 259.08 70.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 259.08 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 259.08 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 259.08 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5857299a-686f-5a8b-a3ee-e1046e65befa")
+		)
+		(pin "2"
+			(uuid "30ffe192-0909-5fc2-b131-2c165f159e85")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D26")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 299.72 73.66 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "de7dce69-8cc9-5940-ad9b-fd7f117d618d")
+		(property "Reference" "D34"
+			(at 299.72 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "COL_BOT"
+			(at 299.72 70.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 299.72 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 299.72 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d3542aa5-2480-5034-a43b-dd67441a2af2")
+		)
+		(pin "2"
+			(uuid "1d17015f-8964-51ea-9735-0dc9c0fb82ac")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D34")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 340.36 73.66 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1b874cc8-4e78-5ab6-92d5-57a95230726d")
+		(property "Reference" "D41"
+			(at 340.36 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TU"
+			(at 340.36 70.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 340.36 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 340.36 73.66 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "85da2ee4-862a-5caa-914b-97bb8e0a7057")
+		)
+		(pin "2"
+			(uuid "2bcef465-f075-5f13-9a60-bcc8addbb652")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D41")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "A_SEG_B"
+		(at 121.92 81.28 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "6616248b-3ef2-5d2a-81bc-741e91c4fb5b")
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 137.16 96.52 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4b7aedbe-9c30-51ce-abe7-7709d63c0ada")
+		(property "Reference" "D3"
+			(at 137.16 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1C"
+			(at 137.16 93.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 137.16 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 137.16 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 137.16 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f9f7f09b-298f-5c8b-995d-c9c72b6b376d")
+		)
+		(pin "2"
+			(uuid "c0c36dbc-720b-5971-8fe2-4d96b92211e9")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 177.8 96.52 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3621bede-d38a-549a-8733-83de15af662d")
+		(property "Reference" "D11"
+			(at 177.8 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "2C"
+			(at 177.8 93.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 177.8 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 177.8 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 177.8 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "daa5c377-f904-54ae-86dc-e613fae41136")
+		)
+		(pin "2"
+			(uuid "c48ebdf6-c4f0-5129-93ed-1788d3605671")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 218.44 96.52 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c1e24383-d4fb-566d-b0d1-499a5c1ae67d")
+		(property "Reference" "D19"
+			(at 218.44 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "3C"
+			(at 218.44 93.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 218.44 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 218.44 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 218.44 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b6f60cbb-0041-5cfa-855c-3eae29ae8f29")
+		)
+		(pin "2"
+			(uuid "6a6de558-7a72-57fd-beb8-a3a0e6424c07")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D19")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 259.08 96.52 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "96371e4e-a9f2-5a6f-923d-0717011854dc")
+		(property "Reference" "D27"
+			(at 259.08 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "4C"
+			(at 259.08 93.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 259.08 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 259.08 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 259.08 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "feea39e2-8de0-55a3-9202-3e4504b1b195")
+		)
+		(pin "2"
+			(uuid "26d4dc43-afeb-5b12-9e91-f559275986e4")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D27")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 299.72 96.52 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8479b6c4-6040-56de-8d05-44b519ede018")
+		(property "Reference" "D35"
+			(at 299.72 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "UP"
+			(at 299.72 93.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 299.72 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 299.72 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1e4322e9-df74-5fe9-bf90-6ade00f1f7e1")
+		)
+		(pin "2"
+			(uuid "f04787fe-e0f1-5662-8a6d-38d1124aab71")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D35")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 340.36 96.52 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "39c1d479-b011-5b0f-91cd-a9cd7326a030")
+		(property "Reference" "D42"
+			(at 340.36 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "WE"
+			(at 340.36 93.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 340.36 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 340.36 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d4d27333-15aa-58b0-b341-c12e023fc3a3")
+		)
+		(pin "2"
+			(uuid "1b930408-73d8-57a3-938c-deee11edf63a")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D42")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "A_SEG_C"
+		(at 121.92 104.14 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "4cf5d588-9f59-5af3-83f4-1ee138a0fba7")
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 137.16 119.38 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3ea928b5-255a-5a9d-95b0-74a5c84b40a6")
+		(property "Reference" "D4"
+			(at 137.16 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1D"
+			(at 137.16 116.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 137.16 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 137.16 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 137.16 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "225a2529-ac66-59bd-95d8-e367eb10c346")
+		)
+		(pin "2"
+			(uuid "ced35366-104f-5bfd-a6de-d9836079f64d")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 177.8 119.38 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c7040503-bcc1-5f08-b575-50cef305373c")
+		(property "Reference" "D12"
+			(at 177.8 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "2D"
+			(at 177.8 116.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 177.8 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 177.8 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 177.8 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4a1d6e92-d389-56c3-b2a5-2545d9faf959")
+		)
+		(pin "2"
+			(uuid "95ad7a2c-453d-5a71-a604-d93ef2a9cb4b")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 218.44 119.38 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "7e1a3b82-26c7-51ce-9b09-7b84984594f4")
+		(property "Reference" "D20"
+			(at 218.44 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "3D"
+			(at 218.44 116.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 218.44 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 218.44 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 218.44 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0b80abf3-8231-5344-907d-1e9383dfadd9")
+		)
+		(pin "2"
+			(uuid "691b10bb-9349-5e81-ad99-dba27a89c3c5")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 259.08 119.38 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "57279a4e-1cb9-5fdc-bfc2-8c818299af47")
+		(property "Reference" "D28"
+			(at 259.08 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "4D"
+			(at 259.08 116.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 259.08 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 259.08 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 259.08 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9da919f3-d2a7-5e61-95ac-d74e5caae583")
+		)
+		(pin "2"
+			(uuid "958e8f36-2bc2-57d9-b340-82db7e10a98f")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D28")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 299.72 119.38 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c932df80-84b6-5759-a348-009fae685edd")
+		(property "Reference" "D36"
+			(at 299.72 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "AL1"
+			(at 299.72 116.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 299.72 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 299.72 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7aa53fe8-3ed9-5eb2-95a7-8676dbc3ed7c")
+		)
+		(pin "2"
+			(uuid "864bc319-de16-5063-9f8b-39b247687e4c")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D36")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 340.36 119.38 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "720e3e3f-e46a-5864-a4bd-caedb731f489")
+		(property "Reference" "D43"
+			(at 340.36 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TH"
+			(at 340.36 116.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 340.36 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 340.36 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "abbad2e8-e17e-5e7b-85ee-72e9b68e5e12")
+		)
+		(pin "2"
+			(uuid "71aff2c6-1676-5a5b-8122-f41b35c77933")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D43")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "A_SEG_D"
+		(at 121.92 127 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "81946e5f-c6ce-5ff3-bd6e-ebe304e24542")
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 137.16 142.24 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f9b00cc8-4e5d-5ec5-8f1a-99f022a46322")
+		(property "Reference" "D5"
+			(at 137.16 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1E"
+			(at 137.16 139.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 137.16 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 137.16 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 137.16 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a2f06226-f5b4-5d0b-aacd-81bff953f419")
+		)
+		(pin "2"
+			(uuid "301a34bb-3fe9-5fae-bde5-cf0b7e6e4701")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 177.8 142.24 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3a591c27-a62f-5c3a-b8f0-3cf74e82ad8c")
+		(property "Reference" "D13"
+			(at 177.8 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "2E"
+			(at 177.8 139.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 177.8 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 177.8 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 177.8 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ddb08aa3-f9f3-59df-bc0d-b513dfda5061")
+		)
+		(pin "2"
+			(uuid "075a69f1-cecd-568b-a931-91d470fd038c")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D13")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 218.44 142.24 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ea7d03ba-813f-5036-9998-6bfbcaf33f67")
+		(property "Reference" "D21"
+			(at 218.44 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "3E"
+			(at 218.44 139.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 218.44 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 218.44 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 218.44 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c723f146-08fd-5623-9ed2-c43265af3b77")
+		)
+		(pin "2"
+			(uuid "5284e60e-f49f-5ab3-a4d3-080333e51b30")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 259.08 142.24 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1a0be71e-5be0-501c-a918-03988bc7bce5")
+		(property "Reference" "D29"
+			(at 259.08 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "4E"
+			(at 259.08 139.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 259.08 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 259.08 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 259.08 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "aa170924-ff74-5d0f-b72e-477ed0ac19fc")
+		)
+		(pin "2"
+			(uuid "1e035916-73d3-54af-a487-1739599c954e")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D29")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 299.72 142.24 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3b206667-d555-5f2c-be9d-1127bb902cef")
+		(property "Reference" "D37"
+			(at 299.72 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "AL2"
+			(at 299.72 139.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 299.72 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 299.72 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "580b7e96-cc13-5571-a928-50e0cf597e58")
+		)
+		(pin "2"
+			(uuid "496d05a1-06e3-5612-b639-3c092a36e2f6")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D37")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 340.36 142.24 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "fcd8c22d-d0b2-5893-9045-d72d3266bfb6")
+		(property "Reference" "D44"
+			(at 340.36 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "FR"
+			(at 340.36 139.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 340.36 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 340.36 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "dbaa2745-75d1-5bc4-af2a-02b97a0bec0f")
+		)
+		(pin "2"
+			(uuid "cf472239-09d8-5729-b86b-4f6a7d68741f")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D44")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "A_SEG_E"
+		(at 121.92 149.86 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "4367fd10-624b-562d-92ea-6bdf8bf4e4cc")
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 137.16 165.1 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e78f437e-c44c-5aef-8f63-d5e11b43deb3")
+		(property "Reference" "D6"
+			(at 137.16 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1F"
+			(at 137.16 162.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 137.16 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 137.16 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 137.16 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9bd79638-e53f-5372-b41c-da49c91ba105")
+		)
+		(pin "2"
+			(uuid "99ee2343-c505-5ae6-8533-4ee17fe5a531")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 177.8 165.1 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "94b83b81-eb6c-5d1a-b914-4cc483f91bc8")
+		(property "Reference" "D14"
+			(at 177.8 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "2F"
+			(at 177.8 162.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 177.8 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 177.8 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 177.8 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "baf6a2d8-4614-5b68-8eec-62cac769f1e6")
+		)
+		(pin "2"
+			(uuid "aaf46aec-6106-5147-9d87-51376f6d47b6")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D14")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 218.44 165.1 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "94b1d20f-6fa4-597b-8a0a-d9b54b6e265b")
+		(property "Reference" "D22"
+			(at 218.44 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "3F"
+			(at 218.44 162.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 218.44 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 218.44 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 218.44 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "89b5223c-0454-5112-9edd-62fd88634b6d")
+		)
+		(pin "2"
+			(uuid "86569d94-9217-5126-aba5-00d1bbe17545")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D22")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 259.08 165.1 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "18cd3de4-b469-599b-9c9a-82d50296b7c6")
+		(property "Reference" "D30"
+			(at 259.08 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "4F"
+			(at 259.08 162.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 259.08 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 259.08 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 259.08 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1fce170d-37dc-578f-9697-42ff0b9d02cb")
+		)
+		(pin "2"
+			(uuid "5ec7d7c8-69ef-533b-9359-e2fbe0d6a391")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D30")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 299.72 165.1 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4756946d-12a2-5e20-b934-11ad74374c15")
+		(property "Reference" "D38"
+			(at 299.72 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SYNC1"
+			(at 299.72 162.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 299.72 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 299.72 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bcce36c9-4c01-558e-8cdd-ae71f6187306")
+		)
+		(pin "2"
+			(uuid "5a28400e-84a7-56ea-ba07-456645cc63fa")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D38")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 340.36 165.1 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ebd2be0f-d494-5e99-9eaa-27718f08f915")
+		(property "Reference" "D45"
+			(at 340.36 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SA"
+			(at 340.36 162.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 340.36 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 340.36 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8f27bc53-496b-5028-ab62-eb3dcb958f9e")
+		)
+		(pin "2"
+			(uuid "ee953f2f-6027-5623-9f13-d6504ffae841")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D45")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "A_SEG_F"
+		(at 121.92 172.72 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f6173f62-b6ea-5556-a011-ae04b64291a5")
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 137.16 187.96 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "be00b8b6-fad8-59d9-bf6f-def76fabf85f")
+		(property "Reference" "D7"
+			(at 137.16 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1G"
+			(at 137.16 184.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 137.16 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 137.16 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 137.16 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "716c80da-3ccc-53f8-bae9-580a79dee998")
+		)
+		(pin "2"
+			(uuid "0d95f580-6e5f-5f83-aa4d-e7e729509f6a")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 177.8 187.96 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "80381508-88da-55ac-9f0d-157f96fb85da")
+		(property "Reference" "D15"
+			(at 177.8 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "2G"
+			(at 177.8 184.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 177.8 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 177.8 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 177.8 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ffed6f4c-7af0-5365-be65-b096fd4038e2")
+		)
+		(pin "2"
+			(uuid "f1310bc7-6bdd-560e-98e0-fc2c55e3ac8a")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D15")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 218.44 187.96 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9b738d65-4549-540f-87bd-0c550e8f6555")
+		(property "Reference" "D23"
+			(at 218.44 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "3G"
+			(at 218.44 184.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 218.44 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 218.44 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 218.44 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "705fa102-b21c-5aef-ab96-ff4ae800b5de")
+		)
+		(pin "2"
+			(uuid "a06457ad-9ae3-5873-8649-89c60c7d6d6e")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 259.08 187.96 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "6ba92d0c-1171-565a-9bfe-1aadd91457fb")
+		(property "Reference" "D31"
+			(at 259.08 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "4G"
+			(at 259.08 184.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 259.08 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 259.08 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 259.08 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "04227a1e-063f-5c34-a88f-9c8977a6e5f9")
+		)
+		(pin "2"
+			(uuid "f55971e8-d23a-5d7b-972a-8f38a5d2fbc3")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D31")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 299.72 187.96 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1461b1fa-3610-5046-99a0-72c5f542d111")
+		(property "Reference" "D39"
+			(at 299.72 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SYNC2"
+			(at 299.72 184.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 299.72 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 299.72 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "33d6a1ff-c8c5-5ed8-86d9-57dc3c664ae2")
+		)
+		(pin "2"
+			(uuid "cb4dd413-2218-5198-99f0-dd39c9aea428")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D39")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 340.36 187.96 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a1f1a58a-1bb4-5970-b12a-2a9f5fb9b15b")
+		(property "Reference" "D46"
+			(at 340.36 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SU"
+			(at 340.36 184.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 340.36 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 340.36 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "765f1ce3-62a4-532f-8f51-eb4f3f49650f")
+		)
+		(pin "2"
+			(uuid "fb520c99-a07a-53b7-9347-0d6f2fa88056")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D46")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "A_SEG_G"
+		(at 121.92 195.58 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "c73f816b-ed05-5522-a0e1-9f191cf7e2a4")
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 137.16 210.82 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9ecb09d0-29e4-567a-bddc-b836ae52fb97")
+		(property "Reference" "D8"
+			(at 137.16 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "DP1"
+			(at 137.16 207.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 137.16 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 137.16 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 137.16 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a4b0813c-4d1a-55b5-b7a8-2af497fcc6dc")
+		)
+		(pin "2"
+			(uuid "ff2d2d22-8593-5d48-8ac8-d04b58320bc3")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 177.8 210.82 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "295b94a8-a8d0-5941-94db-b3830d26b77e")
+		(property "Reference" "D16"
+			(at 177.8 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "DP2"
+			(at 177.8 207.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 177.8 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 177.8 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 177.8 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5bc653de-dcf5-5d2e-82fa-19dbf5a4225f")
+		)
+		(pin "2"
+			(uuid "e393c18e-5da0-52f2-ad60-850523aaac18")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D16")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 218.44 210.82 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "2ad1495c-9a94-5d57-96be-fd781e8d291f")
+		(property "Reference" "D24"
+			(at 218.44 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "DP3"
+			(at 218.44 207.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 218.44 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 218.44 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 218.44 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d42a45b9-1e74-59fb-9816-5f32167073e4")
+		)
+		(pin "2"
+			(uuid "69b58bbe-79a5-5b0f-af70-5733f31a6fa1")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D24")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 259.08 210.82 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8a63a278-a05a-5ea8-8312-ccdbc45d60f2")
+		(property "Reference" "D32"
+			(at 259.08 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "DP4"
+			(at 259.08 207.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm"
+			(at 259.08 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 259.08 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 259.08 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d17b38ff-b8db-5d71-adbf-0fba94b5e2ed")
+		)
+		(pin "2"
+			(uuid "d3be09ae-a83c-5ece-bd3c-93b6dc9828b9")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "D32")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "A_SEG_DP"
+		(at 121.92 218.44 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "9e9b4faa-603e-55e9-8f1d-b5a2f1fb9675")
+	)
+	(label "K_DIG1"
+		(at 140.97 38.1 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7b2a086b-341a-54f8-839d-ee6cbde65630")
+	)
+	(label "K_DIG2"
+		(at 181.61 38.1 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "06ac2a4f-671f-5410-bc7a-8ddf0f3e9e45")
+	)
+	(label "K_DIG3"
+		(at 222.25 38.1 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5203bf5c-0091-53c2-9f56-43eb4606e918")
+	)
+	(label "K_DIG4"
+		(at 262.89 38.1 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9e499f9b-3153-52c2-b5f6-0792a5c05c29")
+	)
+	(label "K_AUX"
+		(at 303.53 38.1 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "dc4799d3-4aca-5fd2-8da3-198417396c9e")
+	)
+	(label "K_DAY"
+		(at 344.17 38.1 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "533ab533-bfe4-58d1-977a-067c20e927a5")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_02x09_Odd_Even")
+		(at 60.96 101.6 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1c776c09-245e-534a-868d-bf85587d48f2")
+		(property "Reference" "J1"
+			(at 62.23 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "2x9 to the main board"
+			(at 62.23 125.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x09_P2.54mm_Vertical"
+			(at 60.96 101.6 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 60.96 101.6 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Generic connector, double row, 02x09, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 60.96 101.6 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0588136c-ec2a-52d3-a837-12767fea7c67")
+		)
+		(pin "2"
+			(uuid "26c6b2d3-c4f3-54c7-b588-d12dc5e08eb3")
+		)
+		(pin "3"
+			(uuid "dd4d9450-a499-5945-876f-745882ec7216")
+		)
+		(pin "4"
+			(uuid "8a4c14fb-bfa0-53b3-a918-2d7fc1367e70")
+		)
+		(pin "5"
+			(uuid "a17d3ddc-4408-5761-ada2-8ab5c854f2f5")
+		)
+		(pin "6"
+			(uuid "a7c0a346-9fd0-512d-a0e0-414f407aacbd")
+		)
+		(pin "7"
+			(uuid "6728a70d-9c6a-53ec-9d3c-ef7e6bc13eb9")
+		)
+		(pin "8"
+			(uuid "f7b7b0c0-12be-500c-b49b-b9c2805ff28f")
+		)
+		(pin "9"
+			(uuid "ace45d35-3804-53d0-8747-1974e069bf2d")
+		)
+		(pin "10"
+			(uuid "8f32dc8c-a180-50f0-ad5e-95cb1d9b15ea")
+		)
+		(pin "11"
+			(uuid "7dd11c5c-94f1-572a-b352-438208fc099b")
+		)
+		(pin "12"
+			(uuid "ef75bdda-13a7-5f05-bcd3-ae2dcd6d934e")
+		)
+		(pin "13"
+			(uuid "f6f67111-2f43-5811-b06b-5cdd60c6f398")
+		)
+		(pin "14"
+			(uuid "2fd88839-99db-5642-9760-bbb98e98e8a9")
+		)
+		(pin "15"
+			(uuid "5a0832c4-4091-5b81-ace4-62b0e656c28a")
+		)
+		(pin "16"
+			(uuid "845ad6b0-03b0-5536-80f9-81edcc7ffc1d")
+		)
+		(pin "17"
+			(uuid "ad5d5e55-a552-5716-b015-f063d92c13df")
+		)
+		(pin "18"
+			(uuid "3d51b407-a0c3-5cdb-9ca9-8ec587402370")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "J1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "A_SEG_A"
+		(at 50.8 91.44 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "cd043d73-3e65-5c6c-a99b-bf2acc1c8830")
+	)
+	(label "A_SEG_B"
+		(at 73.66 91.44 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4f4a0b3f-1c76-5e5d-90dc-5115c22ac7ad")
+	)
+	(label "A_SEG_C"
+		(at 50.8 93.98 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3d228961-7b14-58fc-b6cd-89deb953080b")
+	)
+	(label "A_SEG_D"
+		(at 73.66 93.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "1495578f-a1dc-5745-a268-9461c760ef34")
+	)
+	(label "A_SEG_E"
+		(at 50.8 96.52 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "13e04213-9880-5f80-8771-848ac0c2a536")
+	)
+	(label "A_SEG_F"
+		(at 73.66 96.52 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6113bcc4-3476-5552-b6bb-3a7a9e5293b6")
+	)
+	(label "A_SEG_G"
+		(at 50.8 99.06 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b92fd4f1-3d39-59a8-973f-c604cfadcd58")
+	)
+	(label "A_SEG_DP"
+		(at 73.66 99.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3c67f281-1227-5639-a920-307efb8df64b")
+	)
+	(label "K_DIG1"
+		(at 50.8 101.6 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0f620bc1-58d0-5363-ad7a-f5b89fb6f175")
+	)
+	(label "K_DIG2"
+		(at 73.66 101.6 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4cfdebf5-d028-5ec5-be7f-e91f81156bb6")
+	)
+	(label "K_DIG3"
+		(at 50.8 104.14 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "9fd170a3-ec4e-5fb1-bb2a-de4371e0125f")
+	)
+	(label "K_DIG4"
+		(at 73.66 104.14 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6d644f95-f488-58aa-9a06-351997ae2b17")
+	)
+	(label "K_AUX"
+		(at 50.8 106.68 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5b7dfd26-ea00-568a-9e60-a8c93b846773")
+	)
+	(label "K_DAY"
+		(at 73.66 106.68 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b50ad315-c376-55de-9999-990bd311f4dd")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 50.8 124.46 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "5e8b1fbd-7da0-59ce-a219-60299d6a6a02")
+		(property "Reference" "#PWR001"
+			(at 50.8 124.46 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 50.8 128.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 50.8 124.46 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 50.8 124.46 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 50.8 124.46 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "99a9b987-5c1d-5e15-b996-2783737ce8b3")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "#PWR001")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 73.66 124.46 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "6512aedf-a954-5cdf-b0db-8798ab6324fa")
+		(property "Reference" "#FLG01"
+			(at 73.66 124.46 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 73.66 119.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 73.66 124.46 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 73.66 124.46 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 73.66 124.46 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f46e21b7-461a-5ee1-bae0-e1d69803fd90")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "#FLG01")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "AIN_LUX"
+		(at 43.18 111.76 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "ae0ae4d8-2969-5657-b395-94025004451e")
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 81.28 111.76 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "e8bee41b-f024-521b-afe4-10f2638571b7")
+		(property "Reference" "#PWR002"
+			(at 81.28 111.76 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 81.28 107.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 81.28 111.76 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 81.28 111.76 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 81.28 111.76 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e00ec88d-7be1-55f4-b915-a63605527df8")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "#PWR002")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 91.44 111.76 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "bd0a8562-b423-54fd-af2c-4cac7f4bdac8")
+		(property "Reference" "#FLG02"
+			(at 91.44 111.76 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 91.44 106.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 91.44 111.76 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 91.44 111.76 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 91.44 111.76 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "11445bbe-ec7f-5110-acd5-583c8f9a3b7b")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "#FLG02")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Sensor_Optical:SFH309")
+		(at 60.96 175.26 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c0f8dc9d-cd24-5e46-8dee-3c1e80bae88d")
+		(property "Reference" "U1"
+			(at 69.85 173.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PDIC144-6C/L378"
+			(at 75.46 176.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_THT:LED_D3.0mm_FlatTop"
+			(at 60.96 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.osram-os.com/Graphics/XPic2/00101811_0.pdf/SFH%20309,%20SFH%20309%20FA,%20Lead%20(Pb)%20Free%20Product%20-%20RoHS%20Compliant.pdf"
+			(at 60.96 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Phototransistor NPN"
+			(at 60.96 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b21ce542-aab9-59f3-8325-16bc0aa72e44")
+		)
+		(pin "2"
+			(uuid "268bd77c-0865-526b-afbb-539e08f65c02")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "U1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 63.5 165.1 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "6522ed11-ded4-5067-b138-e5aafc33c3cd")
+		(property "Reference" "#PWR003"
+			(at 63.5 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 63.5 160.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 63.5 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 63.5 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 63.5 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "836a3627-4ebd-5787-bc76-14a6510331af")
+		)
+		(instances
+			(project "LED_Board"
+				(path "/ceeebf7f-ed03-58a4-8512-935965c20cd0"
+					(reference "#PWR003")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "AIN_LUX"
+		(at 63.5 185.42 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f8e9bcdf-c425-531b-9ced-5bde9c51e45b")
+	)
+	(text "Light sensor ALS-PDIC144-6C/L378, looks through the front panel.\nPin 1 = longer lead = +5V, pin 2 = output current, about 0.33 uA per lux.\nIts flange rests on the back of the front panel, 7 mm above the board.\nIts load resistor to GND is on the main board (R15)."
+		(exclude_from_sim no)
+		(at 20.32 200.66 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left bottom)
+		)
+		(uuid "608e2cf7-cfd6-51e0-a177-fbc0bbb35fba")
+	)
+	(text "Matrix as on the main board: anodes A_SEG_* come from PORTB through R1 ... R8 (150R), common cathodes K_* go to U5 (ULN2803A).\nThe columns light one after the other, so 8 resistors on the main board are enough and none sit here.\nAUX column: A colon top, B colon bottom, C upper dot, D alarm 1, E alarm 2, F and G sync (2 LEDs).\nDAY column: A Monday ... G Sunday.  All LEDs: 3 mm THT, one type and colour per column."
+		(exclude_from_sim no)
+		(at 20.32 250 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left bottom)
+		)
+		(uuid "2f519d2c-8d81-5605-b28d-56269638a96d")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clock - User manual</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; max-width: 1000px; margin: 0 auto; padding: 20px; color: #222; line-height: 1.45; }
+  h1 { border-bottom: 3px solid #c0392b; padding-bottom: 6px; }
+  h2 { margin-top: 40px; border-bottom: 1px solid #ccc; }
+  table { border-collapse: collapse; margin: 12px 0; }
+  th, td { border: 1px solid #ccc; padding: 5px 10px; text-align: left; vertical-align: top; }
+  th { background: #f2f2f2; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0; }
+  .node { border: 2px solid #555; border-radius: 8px; padding: 6px; text-align: center; background: #fafafa; min-width: 100px; font-size: 13px; }
+  .arrow { font-size: 12px; text-align: center; color: #c0392b; font-weight: bold; }
+  .arrow::after { content: "\2192"; display: block; font-size: 24px; line-height: 18px; }
+  .lcd { display: block; margin: 0 auto 4px; background: #181010; border-radius: 4px; }
+  .key { display: inline-block; border: 1px solid #555; border-bottom-width: 3px; border-radius: 4px; padding: 0 5px; font-weight: bold; font-size: 0.9em; background: #fff; white-space: nowrap; }
+  .hub { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .hub a { display: block; border: 2px solid #2c6e9b; border-radius: 8px; padding: 10px; text-decoration: none; color: #222; background: #eef6fb; }
+  .start { border: 2px solid #c0392b; border-radius: 8px; padding: 10px; text-align: center; margin: 0 auto 8px; max-width: 320px; font-weight: bold; }
+  .note { background: #fff6da; border-left: 5px solid #e0a800; padding: 8px 12px; margin: 12px 0; }
+</style>
+</head>
+<body>
+
+<h1>Clock &ndash; User manual</h1>
+
+<div class="note"><b>When an alarm goes off:</b> it starts at the set time on the enabled weekdays.
+A <b>sound</b> plays until you press a button, at most 5 minutes.
+<span class="key">SW1</span> is <b>snooze</b>: it rings again after 5 minutes, as often as you like. Any other button switches it off.
+Saving the alarm settings also ends a snooze. <b>OUT1</b> stays on for the on-time;
+press <span class="key">SW3</span> + <span class="key">SW4</span> to switch it off earlier.
+An alarm closes any open menu, and unsaved settings are lost.</div>
+<div class="note"><b>This variant has sound only.</b> The OUT1 output described in this manual is switched off in the firmware:
+<span class="key">SW2</span> does not change <b>bEEP</b> to <b>OUt1</b>, and there is no on-time menu.</div>
+
+<h2>1. Buttons and display</h2>
+<table>
+  <tr><th>Button</th><th>Main use</th></tr>
+  <tr><td><span class="key">SW1</span> (button 1)</td><td>time / date / alarms, next value in settings</td></tr>
+  <tr><td><span class="key">SW2</span> (button 2)</td><td>temperatures, value up</td></tr>
+  <tr><td><span class="key">SW3</span> (button 3)</td><td>AUX LEDs, history, value down, sub menus</td></tr>
+  <tr><td><span class="key">SW4</span> (button 4)</td><td>dim AUX LEDs, back, alarm 1 / 2</td></tr>
+</table>
+<p>Four digits show the values. The <b>day LEDs</b> show the weekdays Monday to Sunday.
+Two <b>alarm LEDs</b> (alarm 1, alarm 2) are on when the alarm has at least one weekday enabled.
+<b>SYNC</b> blinks while a DCF77 signal is there but the time was not received yet. It stays on once the clock was set by radio, and is off without a DCF77 signal.
+A <b>short press</b> acts when the button is released. <b>Hold</b> means 2 seconds.
+After <b>10 s</b> without a button, the clock returns to the time and <b>drops unsaved changes</b>.</p>
+
+<h2>2. Overview</h2>
+<div class="start">Normal mode (time)</div>
+<div class="hub">
+  <a href="#views"><span class="key">SW1</span><br><b>Time, date, alarms</b></a>
+  <a href="#temp"><span class="key">SW2</span><br><b>Temperatures and history</b></a>
+  <a href="#aux"><span class="key">SW3</span> / <span class="key">SW4</span><br><b>AUX LEDs</b></a>
+  <a href="#clock">Hold <span class="key">SW1</span> + <span class="key">SW2</span><br><b>Clock setting</b></a>
+  <a href="#alarm">Hold <span class="key">SW1</span> + <span class="key">SW3</span><br><b>Alarm setting</b></a>
+  <a href="#power">Hold <span class="key">SW1</span> + <span class="key">SW4</span><br><b>Power menu</b></a>
+</div>
+
+<h2 id="views">3. Time, date, alarms</h2>
+<p>Press <span class="key">SW1</span> to go to the next view.</p>
+<div class="flow">
+  <div class="node"><i data-d="12:34" data-dp=":"></i>Time HH:MM</div><div class="arrow">SW1</div>
+  <div class="node"><i data-d="2406" data-dp="2"></i>Date DD.MM</div><div class="arrow">SW1</div>
+  <div class="node"><i data-d="2027"></i>Year</div><div class="arrow">SW1</div>
+  <div class="node"><i data-d="0630" data-dp="1:"></i>Alarm 1</div><div class="arrow">SW1</div>
+  <div class="node"><i data-d="0800" data-dp=":4"></i>Alarm 2</div><div class="arrow">SW1</div>
+  <div class="node">back to<br>Time</div>
+</div>
+<p>In the alarm views the day LEDs show the days of this alarm.</p>
+
+<h2 id="temp">4. Temperatures</h2>
+<p>Press <span class="key">SW2</span>. <span class="key">SW1</span> returns to the time.</p>
+<div class="flow">
+  <div class="node"><i data-d=" 215" data-dp="3o"></i>Now</div><div class="arrow">SW2</div>
+  <div class="node"><i data-d=" 182" data-dp="13o"></i>Minimum</div><div class="arrow">SW2</div>
+  <div class="node"><i data-d=" 241" data-dp="34o"></i>Maximum</div><div class="arrow">SW2</div>
+  <div class="node"><i data-d=" 209" data-dp="134o"></i>Average</div><div class="arrow">SW2</div>
+  <div class="node">back to<br>Now</div>
+</div>
+<h3>History of the last 7 days</h3>
+<div class="flow">
+  <div class="node">Today</div><div class="arrow">SW3</div>
+  <div class="node">1 day back<br><small>blinks</small></div><div class="arrow">SW3</div>
+  <div class="node">&hellip;</div><div class="arrow">SW3</div>
+  <div class="node">7 days back<br><small>blinks</small></div><div class="arrow">SW3</div>
+  <div class="node">Today</div>
+</div>
+<p>On a past day the display blinks, the day LED shows its weekday, and <span class="key">SW2</span>
+switches minimum &rarr; maximum &rarr; average. <b>----</b> means there is no data.</p>
+
+<h2 id="aux">5. AUX LEDs</h2>
+<table>
+  <tr><th>Button</th><th>Action</th></tr>
+  <tr><td><span class="key">SW3</span></td><td>on, at the last level (first: 5). Held: after 0.5 s brighter, up to 31.<br>Not in the temperature views, there SW3 opens the history.</td></tr>
+  <tr><td><span class="key">SW4</span> held</td><td>darker, down to 1</td></tr>
+  <tr><td><span class="key">SW3</span> + <span class="key">SW4</span></td><td>off</td></tr>
+</table>
+
+<h2 id="clock">6. Clock setting</h2>
+<p>Hold <span class="key">SW1</span> + <span class="key">SW2</span>. The display blinks. Release both buttons.</p>
+<div class="flow">
+  <div class="node"><i data-d="1234" data-dp=":"></i>Minutes</div><div class="arrow">SW1</div>
+  <div class="node"><i data-d="1234" data-dp=":"></i>Hours</div><div class="arrow">SW1</div>
+  <div class="node"><i data-d="2406" data-dp="2"></i>Day</div><div class="arrow">SW1</div>
+  <div class="node"><i data-d="2406" data-dp="2"></i>Month</div><div class="arrow">SW1</div>
+  <div class="node"><i data-d="2027"></i>Year</div><div class="arrow">SW1</div>
+  <div class="node">back to<br>Minutes</div>
+</div>
+<p><span class="key">SW2</span> up &middot; <span class="key">SW3</span> down &middot; hold <span class="key">SW1</span>: save, the seconds start at 0.
+In the dark phase of the blinking, decimal points mark the value being set.
+A date which does not exist (31.02.) is corrected when saved.</p>
+
+<h2 id="alarm">7. Alarm setting</h2>
+<p>Hold <span class="key">SW1</span> + <span class="key">SW3</span>. <span class="key">SW4</span> switches between
+alarm 1 (point on digit 1) and alarm 2 (point on digit 4).</p>
+<div class="flow">
+  <div class="node"><i data-d="0630" data-dp="1:"></i>Minutes</div><div class="arrow">SW1</div>
+  <div class="node"><i data-d="0630" data-dp="1:"></i>Hours</div><div class="arrow">SW1</div>
+  <div class="node"><i data-d="1  1" data-dp="1"></i>Monday<br>&hellip; Sunday</div><div class="arrow">SW1</div>
+  <div class="node"><i data-d="bEEP" data-dp="1"></i>Output</div><div class="arrow">SW1</div>
+  <div class="node">back to<br>Minutes</div>
+</div>
+<table>
+  <tr><th>Value</th><th><span class="key">SW2</span></th><th><span class="key">SW3</span></th></tr>
+  <tr><td>Minutes, hours</td><td>up</td><td>down</td></tr>
+  <tr><td>Weekday (digit 1: 1 = Monday, digit 4: 1 = on)</td><td>day on / off</td><td>&ndash;</td></tr>
+  <tr><td>Output</td><td>sound &harr; OUt1</td><td>open the sound menu or on-time menu</td></tr>
+</table>
+<p>Hold <span class="key">SW1</span>: save both alarms.</p>
+
+<h3>Sound menu (SW3 on a sound)</h3>
+<div class="flow">
+  <div class="node"><i data-d="F on"></i>Fade in</div><div class="arrow">SW3</div>
+  <div class="node"><i data-d="U 16"></i>Volume 1-32</div><div class="arrow">SW3</div>
+  <div class="node"><i data-d="bEEP"></i>Sound</div><div class="arrow">SW3</div>
+  <div class="node">back to<br>Fade</div>
+</div>
+<div class="flow">
+  <div class="node"><i data-d="bEEP"></i>Beep</div>
+  <div class="node"><i data-d="bird"></i>Birds</div>
+  <div class="node"><i data-d="H2O "></i>Water</div>
+  <div class="node"><i data-d="JOY "></i>Ode to Joy</div>
+</div>
+
+<h3>On-time menu (SW3 on OUt1)</h3>
+<div class="flow">
+  <div class="node"><i data-d="OUt1"></i>Output</div><div class="arrow">SW3</div>
+  <div class="node"><i data-d="S 30"></i>Seconds</div><div class="arrow">SW3</div>
+  <div class="node"><i data-d="n 05"></i>Minutes</div><div class="arrow">SW3</div>
+  <div class="node"><i data-d="h 01"></i>Hours</div><div class="arrow">SW3</div>
+  <div class="node">back to<br>Seconds</div>
+</div>
+<table>
+  <tr><th>Button in both menus</th><th>Action</th></tr>
+  <tr><td><span class="key">SW1</span></td><td>up / change</td></tr>
+  <tr><td><span class="key">SW2</span></td><td>down / change</td></tr>
+  <tr><td><span class="key">SW4</span></td><td>one step back, from the first item: leave the menu</td></tr>
+  <tr><td>Hold <span class="key">SW3</span></td><td>save this alarm</td></tr>
+</table>
+<div class="note">In the two menus up / down are <b>SW1 / SW2</b>, elsewhere <b>SW2 / SW3</b>.</div>
+
+<h2 id="power">8. Power menu</h2>
+<p>Hold <span class="key">SW1</span> + <span class="key">SW4</span>. The point on digit 4 marks the active mode.</p>
+<div class="flow">
+  <div class="node"><i data-d="On  " data-dp="4"></i>Always on<br><small>default</small></div><div class="arrow">SW1</div>
+  <div class="node"><i data-d="nitE"></i>Off 23:00-7:00</div><div class="arrow">SW1</div>
+  <div class="node"><i data-d="PSAU"></i>Power save</div><div class="arrow">SW1</div>
+  <div class="node"><i data-d="br20"></i>Brightness<br><small>default 20</small></div><div class="arrow">SW1</div>
+  <div class="node">back to<br>Always on</div>
+</div>
+<table>
+  <tr><th>Button</th><th>Action</th></tr>
+  <tr><td><span class="key">SW2</span></td><td>select the mode and leave, or open the brightness</td></tr>
+  <tr><td><span class="key">SW4</span></td><td>leave; in the brightness: back without saving</td></tr>
+  <tr><td><span class="key">SW2</span> / <span class="key">SW3</span></td><td>brightness up / down (1 to 31). Down from 1: <b>Auto</b>, the brightness follows the ambient light</td></tr>
+  <tr><td>Hold <span class="key">SW1</span></td><td>save the brightness</td></tr>
+</table>
+<p>A brightness from 1 to 31 is used as it is. Only <b>Auto</b> follows the light in the room, from full brightness down to 15 % of it.</p>
+<p>In <b>power save</b> the display is off; any button switches it on for 30 s. At night a button does the same.
+On a dark display a short press only wakes it, but SW3 and SW4 still control the AUX LEDs.</p>
+<div class="note"><b>Battery mode (in test, only if enabled in the firmware):</b> with 5 V on the light sensor input the clock
+assumes battery power. The display is then in power save and stays on for only 10 s after a button press, whatever mode is selected.
+<b>Auto</b> brightness is at its maximum (31). The AUX LEDs are not affected.
+While the display and the AUX LEDs are off, the clock sleeps to save power. Hold a button for about half a second to wake it.</div>
+
+<p><b>Overheating protection:</b> if the controller gets warmer than about 60 &deg;C, the display is dimmed step by step,
+down to brightness 8 at 80 &deg;C. It returns to your setting when the controller has cooled down.</p>
+
+<h2>9. Time synchronisation</h2>
+<p>The signal at SYNC_IN is detected automatically. With the 1 Hz of the real-time clock only the
+internal oscillator is calibrated. With a DCF77 receiver the time is also set by radio, including summer time.
+The first update needs at least 2-3 minutes of good reception.</p>
+
+<script>
+/* draws the 4 digit displays: data-d = characters, data-dp = digits with a point, ":" = colon, "o" = degree sign */
+var font = { "0":0x3F, "1":0x06, "2":0x5B, "3":0x4F, "4":0x66, "5":0x6D, "6":0x7D, "7":0x07,
+  "8":0x7F, "9":0x6F, " ":0, "b":0x7C, "E":0x79, "P":0x73, "O":0x3F, "U":0x3E, "t":0x78,
+  "n":0x54, "i":0x10, "r":0x50, "d":0x5E, "H":0x76, "J":0x1E, "Y":0x6E, "F":0x71, "o":0x5C,
+  "S":0x6D, "A":0x77, "h":0x74 };
+/* segments A ... G */
+var seg = [[4,2,10,3],[13,4,3,10],[13,17,3,10],[4,26,10,3],[2,17,3,10],[2,4,3,10],[4,14,10,3]];
+
+document.querySelectorAll("i[data-d]").forEach(function (e) {
+  var text = e.getAttribute("data-d").replace(":", "");
+  var dp = e.getAttribute("data-dp") || "";
+  var svg = '<svg class="lcd" width="96" height="36" viewBox="0 0 88 33">';
+  for (var i = 0; i < 4; i++) {
+    var x = 2 + i * 21;
+    for (var s = 0; s < 7; s++) {
+      var on = font[text[i]] & (1 << s), r = seg[s];
+      svg += '<rect x="' + (x + r[0]) + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] +
+             '" rx="1" fill="' + (on ? "#ff3b30" : "#3a1c1a") + '"/>';
+    }
+    svg += '<circle cx="' + (x + 18) + '" cy="28" r="1.8" fill="' +
+           (dp.indexOf(String(i + 1)) >= 0 ? "#ff3b30" : "#3a1c1a") + '"/>';
+  }
+  [11, 21].forEach(function (y) {
+    svg += '<circle cx="43.2" cy="' + y + '" r="1.5" fill="' + (dp.indexOf(":") >= 0 ? "#ff3b30" : "#3a1c1a") + '"/>';
+  });
+  svg += '<circle cx="85.2" cy="4" r="1.8" fill="' + (dp.indexOf("o") >= 0 ? "#ff3b30" : "#3a1c1a") + '"/>';
+  e.outerHTML = svg + "</svg>";
+});
+</script>
+</body>
+</html>
