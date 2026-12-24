@@ -6,13 +6,17 @@
 
 Writes into this folder (H = digit height):
 
-    display_H.obj               SimpleCAD project: the parts beside each other
+    clock_display.obj           SimpleCAD project: the parts beside each other and the assembly "Display"
+                                (clock_display_H.obj for other digit heights)
     display_H_face.stl/.step    front panel with its pillars (the STL lies with the front side down)
     display_H_grid.stl/.step    separator: one light chamber per opening or word, holes for the pillars
     display_H_inserts.stl       all transparent inserts in one print
-    display_H_case.stl/.step    case, open at the top (the lid carries the main board later)
     display_H_leds.csv          LED, light sensor, header and screw positions for the LED board
     display_H_pcb.dxf           board outline, screw holes and LED centres
+
+Every part is a stack of extrusions, there are no cut extrusions: openings, chambers and holes are loops
+in the sketches. The further layers of a part belong to its first one, so a part moves as one.
+The case and the lid come from make_case.py.
 
 Stack (z from the LED board towards the viewer): separator 0 .. GRID_T, front panel on top of it.
 The inserts go into the front panel from the back, their tie bridges lie in notches. The words (days,
@@ -32,7 +36,11 @@ The panel is centred on everything it shows, so its middle lies a little right o
 """
 import argparse, itertools, json, math, os, sys
 
+import numpy as np
+from manifold3d import CrossSection
+
 HERE = os.path.dirname(os.path.abspath(__file__))
+LED_STEP = os.path.join(os.path.dirname(HERE), "Hardware", "Display", "LED_Board.step")
 SIMPLECAD = r"D:\Dokumente\Elektronik\Projekte\Python\SimpleCAD"
 
 # ---- fixed sizes (they do not scale with the digit height)
@@ -77,12 +85,6 @@ CASE_GROOVE = 2.0                   # depth of the groove in the wall
 CASE_PLAY = 0.3                     # panel to the bottom of the groove, each side
 CASE_HOLD = CASE_GROOVE - CASE_PLAY # how far the panel sits in the groove
 SLOT_T = FACE_T + 0.3               # width of the groove
-CASE_DEPTH = 110.0                  # outside, front to back
-POST, POST_HOLE_D, POST_HOLE_L = 8.0, 2.5, 14.0     # corner posts for the lid screws (M3 self tapping)
-# DC jack (2.1 mm) of the main board, which hangs in the lid 3.2 mm below the rim: middle and width of the
-# opening in the rear wall (x to the right, seen from the front) and its depth; open at the top for the lid
-JACK_X, JACK_W, JACK_DEEP = 40.9, 10.1, 14.5
-POST_Y = 18.0                       # front posts start behind the LED board
 # THT pads of KiCad's LED_D3.0mm footprint: pad 1 (cathode) square, pad 2 round
 PAD, PAD_PITCH = 1.8, 2.54
 PAD_CLEARANCE = 0.25
@@ -643,6 +645,7 @@ class Display:
 class Project:
     def __init__(self):
         self.objects = []
+        self.children = []              # (surface, first body of the part)
 
     def surface(self, name, z):
         self.objects.append({"type": "surface", "name": name, "visible": False, "parent": None, "face": None,
@@ -678,129 +681,164 @@ class Project:
         if not cut:
             d["material"] = "PLA"
         self.objects.append(d)
+        return len(self.objects) - 1
+
+    def body(self, root, name, shape, z0, z1, colour=(0.2, 0.2, 0.22), opacity=1.0, dx=0.0, dy=0.0):
+        """One extrusion of a plane shape (CrossSection); with `root` it is a further layer of that part."""
+        loops = [[(x + dx, y + dy) for x, y in ring] for ring in shape.simplify(0.001).to_polygons()]
+        level = self.surface(name + " level", z0)
+        if root is not None:
+            self.children.append((level, root))
+        return self.extrude(name, self.sketch(name + " sketch", level, polygons=loops), z1 - z0,
+                            colour=colour, opacity=opacity)
+
+    def load(self, win):
+        """Refer the levels of the further layers to a flat face of the first one; returns SimpleCAD's objects."""
+        objects = self.objects
+
+        def read(some):
+            return win._objects_from_data({"format": "cad3d-project", "version": 1, "objects": json.loads(json.dumps(some))})
+        for root in sorted({r for _, r in self.children}):
+            first = read([dict(o, parent=q) for o, q in zip(objects[root - 2:root + 1], (None, 0, 1))])[-1]
+            face, origin = next((i, np.asarray(f["frame"][0], float)) for i, f in enumerate(first["faces"])
+                                if f.get("planar") and np.allclose(f["frame"][1:4], np.eye(3)))
+            for level, r in self.children:
+                if r == root:
+                    objects[level].update(parent=root, face=face,
+                                          offset=[float(x) for x in np.subtract(objects[level]["offset"], origin)])
+        self.children = []
+        loaded = read(objects)
+        win.state["objects"] = loaded
+        win._apply_cuts()
+        return loaded
+
+
+# plane shapes for the sketches
+def rect(x0, y0, x1, y1):
+    return CrossSection.square((x1 - x0, y1 - y0)).translate((x0, y0))
+
+
+def disc(c, dia):
+    return CrossSection.circle(dia / 2, 48).translate(tuple(c))
+
+
+def join(shapes):
+    out = CrossSection()
+    for one in shapes:
+        out += one
+    return out
+
+
+def holes(where, dia):
+    return join(disc(c, dia) for c in where)
+
+
+def poly(points):
+    return CrossSection([ccw(points)])
+
+
+def stagger(polys, step=0.0005):
+    """Every outline a hair higher than the one before: SimpleCAD leaves open edges in a face when the
+    edges of several openings lie exactly on one line."""
+    return [[(x, y + i * step) for x, y in one] for i, one in enumerate(polys)]
+
+
+def part_solid(cad, objects, name):
+    """All layers of a part as one closed body (vertices, triangles)."""
+    first = cad.assembly_find_source(name, objects)
+    v, t, f = first["solid"][0], first["solid"][1], first["faces"]
+    rest = [(e["solid"][0], e["solid"][1], e["faces"]) for e in cad.assembly_part_entries(first, objects) if e is not first]
+    if rest:
+        v, t, _ = cad.csg_subtract((v, t, f), rest, label="", union=True)
+    if not cad._mesh_is_closed(t):
+        raise ValueError("%s is not a closed solid" % name)
+    return np.asarray(v, float), np.asarray(t, int)
+
+
+def place(cad, c, rotation, local, world):
+    """Turn a part of an assembly, then bring its point `local` to `world`."""
+    c["rotation"], c["position"] = [float(a) for a in rotation], [0.0, 0.0, 0.0]
+    c["position"] = [float(x) for x in np.asarray(world, float) - cad.assembly_world_point(c, local)]
+
+
+def add_led_board(cad, a, step, disp):
+    """The LED board in an assembly; also returns its middle on the LED side, in its own coordinates."""
+    c = cad.assembly_add_file_component(a, step)
+    v = np.vstack([b["vertices"] for b in c["bodies"]])
+    hole = np.array([disp.screws[1][0] - disp.cx, disp.screws[1][1] - (disp.top + disp.bottom) / 2])
+    z = v[np.abs(np.hypot(*(v[:, :2] - hole).T) - BOARD_HOLE_D / 2) < 0.01][:, 2].max()
+    return c, (0.0, 0.0, z)
+
+
+def assembly_entry(cad, name, a):
+    return {"type": "assembly", "name": name, "visible": True, "parent": None, "assembly": json.loads(
+        json.dumps(cad.assembly_to_data(a), default=lambda x: x.tolist() if hasattr(x, "tolist") else x))}
+
+
+def save_project(path, objects):
+    """Never replaces a project: the one that is there gets another name."""
+    if os.path.exists(path):
+        n = 1
+        while os.path.exists("%s_previous%d.obj" % (path[:-4], n)):
+            n += 1
+        os.replace(path, "%s_previous%d.obj" % (path[:-4], n))
+        print("the project that was there is now %s_previous%d.obj" % (path[:-4], n))
+    with open(path, "w", encoding="utf-8") as h:
+        json.dump({"format": "cad3d-project", "version": 1, "objects": objects}, h)
+    print("written", path, os.path.getsize(path) // 1024, "KB")
 
 
 def build_project(disp):
     p = Project()
     em = disp.emitters
-    tall = disp.top - disp.bottom
-    face_dy, insert_dy = tall + 8.0, -(tall + 8.0)     # where the other parts lie, beside the separator
-
-    def rectangle(margin=2.0):
-        return [(x, y) for x, y in ((disp.cx - disp.hw - margin, disp.bottom - margin), (disp.cx + disp.hw + margin, disp.bottom - margin),
-                                    (disp.cx + disp.hw + margin, disp.top + margin), (disp.cx - disp.hw - margin, disp.top + margin))]
+    away = disp.top - disp.bottom + 8.0            # the other parts lie beside the separator
 
     # -- separator (as seen from the front, board side on the bed)
-    p.extrude("Separator", p.sketch("separator outline", polygons=[disp.outline(RIM)]), GRID_T)
-    below = p.surface("Below the parts", -0.5)
-    p.extrude("Light chambers", p.sketch("chambers", below, polygons=list(disp.chambers.values())),
-              GRID_T + 1.0, cut=True)
-    p.extrude("Pillar holes", p.sketch("pillar holes", below, circles=[(s, PILLAR_HOLE_D) for s in disp.screws]),
-              GRID_T + 1.0, cut=True)
-
-    p.extrude("Light sensor tube", p.sketch("sensor tube", below, circles=[(disp.sensor, SENSOR_TUBE_D)]),
-              GRID_T + 1.0, cut=True)
-    p.extrude("Header pocket", p.sketch("header pocket", below, polygons=[disp.pocket()]), 0.5 + POCKET[2], cut=True)
+    chambers = join([poly(c) for c in stagger(disp.chambers.values())]) + holes(disp.screws, PILLAR_HOLE_D) + disc(disp.sensor, SENSOR_TUBE_D)
+    grid = poly(disp.outline(RIM)) - chambers
+    root = p.body(None, "Separator", grid, POCKET[2], GRID_T)
+    p.body(root, "Separator, header pocket", grid - poly(disp.pocket()), 0.0, POCKET[2])
 
     # -- front panel, standing on its pillars, front side up
-    def face(q):
-        return (q[0], q[1] + face_dy)
-
-    p.extrude("Front panel", p.sketch("panel outline", polygons=[[face(v) for v in disp.outline()]]),
-              PILLAR_L + FACE_T)
-    p.extrude("Behind the panel, pillars stay",
-              p.sketch("all but the pillars", below, polygons=[[face(v) for v in rectangle()]],
-                       circles=[(face(s), PILLAR_D) for s in disp.screws]), 0.5 + PILLAR_L, cut=True)
-    p.extrude("Screw holes", p.sketch("screw holes", below, circles=[(face(s), PILOT_D) for s in disp.screws]),
-              0.5 + PILLAR_L, cut=True)
-    back = p.surface("Behind the plate", PILLAR_L - 0.5)
-    p.extrude("Openings",
-              p.sketch("openings", back,
-                       polygons=[[face(v) for v in c] for e in em.values() if not e["d"]
-                                 for c in e["letters"] or [e["window"]]],
-                       circles=[(face(e["led"]), e["d"]) for e in em.values() if e["d"]]),
-              FACE_T + 1.0, cut=True)
-    p.extrude("Light sensor hole", p.sketch("sensor hole", back, circles=[(face(disp.sensor), SENSOR_HOLE_D)]),
-              FACE_T + 1.0, cut=True)
-    notches = []
-    for a, b in disp.ties:
-        u, v = disp.tie(a, b)
-        notches.append([face(w) for w in strip(u, v, NOTCH_W, 0.75)])
+    openings = join([poly(c) for e in em.values() if not e["d"] for c in e["letters"] or [e["window"]]]
+                    + [disc(e["led"], e["d"]) for e in em.values() if e["d"]])
     words = [n for n, e in em.items() if e["letters"]]
-    recesses = [[face(v) for v in box(em[n]["window"], WORD_PLATE + PLAY)] for n in words]
-    p.extrude("Tie notches", p.sketch("notches", back, polygons=union(notches)), 0.5 + NOTCH_T, cut=True)
-    p.extrude("Recesses behind the words", p.sketch("word recesses", back, polygons=recesses),
-              0.5 + NOTCH_T, cut=True)
+    seats = join([poly(strip(*disp.tie(a, b), NOTCH_W, 0.75)) for a, b in disp.ties]
+                 + [poly(c) for c in stagger([box(em[n]["window"], WORD_PLATE + PLAY) for n in words])])
+    plate = poly(disp.outline()) - openings - disc(disp.sensor, SENSOR_HOLE_D)
+    root = p.body(None, "Front panel", plate, PILLAR_L + NOTCH_T, PILLAR_L + FACE_T, dy=away)
+    p.body(root, "Front panel, seats of the inserts", plate - seats, PILLAR_L, PILLAR_L + NOTCH_T, dy=away)
+    p.body(root, "Front panel, pillars", holes(disp.screws, PILLAR_D) - holes(disp.screws, PILOT_D), 0.0, PILLAR_L, dy=away)
 
-    # -- transparent inserts (back side on the bed, seen from the front)
-    def ins(q):
-        return (q[0], q[1] + insert_dy)
-
-    reliefs = []
+    # -- transparent inserts (back side on the bed, seen from the front): a thin layer with the ties or the
+    #    plate behind a word, the segments or letters on top of it
+    look = {"colour": (0.75, 0.9, 1.0), "opacity": 0.7, "dy": -away}
     for group in ("digit1", "digit2", "digit3", "digit4", "colon"):
-        shapes, trim, over = [], [], []
-        for e in em.values():
-            if e["group"] != group:
-                continue
-            shapes.append(circle_poly(e["led"], e["d"] / 2 - PLAY) if e["d"] else offset(e["window"], -PLAY))
-        for a, b in disp.ties:
-            if em[a]["group"] == group:
-                u, v = disp.tie(a, b)
-                # thin everywhere outside the two openings' inserts (trimmed a hair into them)
-                ends = [offset(circle_poly(em[n]["led"], em[n]["d"] / 2 - PLAY) if em[n]["d"]
-                               else offset(em[n]["window"], -PLAY), -0.004) for n in (a, b)]
-                trim += ends
-                over.append(strip(u, v, TIE_W + 0.2, 0.45))
-                shapes.append(strip(u, v, TIE_W, 0.6))
-        if over:
-            unique = [t for i, t in enumerate(trim) if t not in trim[:i]]
-            reliefs += [[ins(w) for w in tidy(loop)] for loop in union(unique, windows=over)]
-        p.extrude("Insert " + group,
-                  p.sketch("insert " + group, polygons=[[ins(v) for v in loop] for loop in union(shapes)]),
-                  FACE_T, colour=(0.75, 0.9, 1.0), opacity=0.7)
-    thin = p.surface("Tie level", TIE_T)
-    p.extrude("Thin ties", p.sketch("over the ties", thin, polygons=reliefs), FACE_T, cut=True)
-
-    around, letters = [], []
+        tops = join(disc(e["led"], e["d"] - 2 * PLAY) if e["d"] else poly(offset(e["window"], -PLAY))
+                    for e in em.values() if e["group"] == group)
+        ties = join(poly(strip(*disp.tie(a, b), TIE_W, 0.6)) for a, b in disp.ties if em[a]["group"] == group)
+        root = p.body(None, "Insert " + group, tops + ties, 0.0, TIE_T, **look)
+        p.body(root, "Insert %s, segments" % group, tops, TIE_T, FACE_T, **look)
     for n in words:
-        p.extrude("Insert " + n, p.sketch("insert " + n, polygons=[[ins(v) for v in box(em[n]["window"], WORD_PLATE)]]),
-                  FACE_T, colour=(0.75, 0.9, 1.0), opacity=0.7)
-        around.append([ins(v) for v in box(em[n]["window"], WORD_PLATE + 0.3)])
-        letters += [[ins(v) for v in c] for opening in em[n]["letters"] for c in inset(opening, PLAY)]
-    p.extrude("Around the letters", p.sketch("letters", thin, polygons=around + letters), FACE_T, cut=True)
-
-    # -- case, front side towards the other parts
-    c = disp.case()
-    y0 = face_dy + disp.top + 10.0
-
-    def at(points):
-        return [(x + disp.cx, y + y0) for x, y in points]
-
-    h, w, q, back, t = c["half"], c["outer"], POST, CASE_DEPTH - CASE_WALL, POST_Y
-    r = 2.0
-    outer = [(cx + r * math.cos(math.radians(a0 + a)), cy + r * math.sin(math.radians(a0 + a)))
-             for cx, cy, a0 in ((w - r, CASE_DEPTH - r, 0), (-w + r, CASE_DEPTH - r, 90), (-w + r, r, 180), (w - r, r, 270))
-             for a in range(0, 91, 15)]
-    p.extrude("Case", p.sketch("case outline", polygons=[at(outer)]), c["top"], colour=(0.45, 0.47, 0.5))
-    room = [(-h, -1), (h, -1), (h, t), (h - q, t), (h - q, t + q), (h, t + q), (h, back - q), (h - q, back - q),
-            (h - q, back), (-h + q, back), (-h + q, back - q), (-h, back - q), (-h, t + q), (-h + q, t + q),
-            (-h + q, t), (-h, t)]
-    p.extrude("Inside of the case", p.sketch("room", p.surface("Floor", CASE_WALL), polygons=[at(room)]),
-              c["top"], cut=True)
-    g = c["groove"]
-    p.extrude("Groove for the front panel",
-              p.sketch("groove", p.surface("Bottom of the groove", CASE_WALL - CASE_GROOVE),
-                       polygons=[at([(-g, CASE_LIP), (g, CASE_LIP), (g, CASE_LIP + SLOT_T), (-g, CASE_LIP + SLOT_T)])]),
-              c["top"], cut=True)
-    posts = [(sx * (h - q / 2), y) for sx in (-1, 1) for y in (t + q / 2, back - q / 2)]
-    p.extrude("Lid screw holes", p.sketch("lid screws", p.surface("Bottom of the lid screws", c["top"] - POST_HOLE_L),
-                                          circles=[(v, POST_HOLE_D) for v in at(posts)]), POST_HOLE_L + 1.0, cut=True)
-    x0, x1 = JACK_X - JACK_W / 2, JACK_X + JACK_W / 2
-    p.extrude("Opening for the DC jack",
-              p.sketch("DC jack", p.surface("Bottom of the DC jack", c["top"] - JACK_DEEP),
-                       polygons=[at([(x0, back - 1), (x1, back - 1), (x1, CASE_DEPTH + 1), (x0, CASE_DEPTH + 1)])]),
-              JACK_DEEP + 1.0, cut=True)
+        root = p.body(None, "Insert " + n, poly(box(em[n]["window"], WORD_PLATE)), 0.0, TIE_T, **look)
+        p.body(root, "Insert %s, letters" % n, join(poly(c) for opening in em[n]["letters"] for c in inset(opening, PLAY)),
+               TIE_T, FACE_T, **look)
     return p
+
+
+def add_assembly(cad, p, objects, disp):
+    """Everything in its place: separator from z = 0, the LED board below it."""
+    a = cad.assembly_new()
+    away = disp.top - disp.bottom + 8.0
+    for name in [o["name"] for o in objects if o.get("name") in ("Separator", "Front panel") or
+                 (o["type"] == "extrusion" and o["name"].startswith("Insert ") and "," not in o["name"])]:
+        c = cad.assembly_add_project_component(a, cad.assembly_find_source(name, objects), objects)
+        dy, z = {"Separator": (0.0, 0.0), "Front panel": (-away, PILLAR_SHORT)}.get(name, (away, GRID_T))
+        place(cad, c, (0, 0, 0), (0, 0, 0), (0, dy, z))
+    if disp.H == 20 and os.path.exists(LED_STEP):
+        c, middle = add_led_board(cad, a, LED_STEP, disp)
+        place(cad, c, (0, 0, 0), middle, (disp.cx, (disp.top + disp.bottom) / 2, 0))
+    p.objects.append(assembly_entry(cad, "Display", a))
 
 
 # ------------------------------------------------------------------ files for the LED board
@@ -894,47 +932,25 @@ def write_board(disp, stem):
 
 
 # ------------------------------------------------------------------ rebuild with SimpleCAD and export
-def export(project_file, stem, simplecad):
-    import numpy as np
-    cad = load_simplecad(simplecad)
-    win = cad.MainWindow()
-    with open(project_file, encoding="utf-8") as h:
-        objects = win._objects_from_data(json.load(h))
-    win.state["objects"] = objects
-    win._apply_cuts()
-    solids = {e["name"]: e["solid"] for e in objects if e["type"] == "extrusion" and not e.get("cut")}
-    ok = True
-    for name, (verts, tris) in solids.items():
-        v = np.asarray(verts, dtype=float)
-        closed = cad._mesh_is_closed(tris)
-        ok = ok and closed
-        print("%-14s closed %s, %6.2f cm3, %s" % (name, closed, abs(cad.mesh_volume(verts, tris)) / 1000,
-                                                  " x ".join("%.1f" % s for s in v.max(0) - v.min(0))))
-    win._write_step(stem + "_face.step", *solids["Front panel"])
+def export(cad, win, objects, stem):
+    solids = {}
+    for name in [o["name"] for o in objects if o["type"] == "extrusion" and "," not in o["name"]]:
+        v, t = solids[name] = part_solid(cad, objects, name)
+        print("%-14s closed, %6.2f cm3, %s" % (name, abs(cad.mesh_volume(v.tolist(), t.tolist())) / 1000,
+                                               " x ".join("%.1f" % q for q in np.ptp(v, axis=0))))
 
-    def front_down(verts, tris):
-        """Turned over about the x axis, front side at z = 0."""
-        return [[float(x), -float(y), PILLAR_L + FACE_T - float(z)] for x, y, z in verts], tris
-
-    def merged(names):
-        verts, tris = [], []
-        for name in names:
-            v, t = solids[name]
-            first = len(verts)
-            verts += [list(map(float, q)) for q in v]
-            tris += [[int(i) + first for i in tri] for tri in t]
-        return verts, tris
-
-    win._write_stl(stem + "_face.stl", *front_down(*solids["Front panel"]))
-    win._write_step(stem + "_grid.step", *solids["Separator"])
-    win._write_stl(stem + "_grid.stl", *solids["Separator"])
-    win._write_step(stem + "_case.step", *solids["Case"])
-    v = np.asarray(solids["Case"][0], dtype=float)
-    win._write_stl(stem + "_case.stl", (v - [0, v[:, 1].min(), 0]).tolist(), solids["Case"][1])
-    verts, tris = merged([n for n in solids if n.startswith("Insert ")])
+    v, t = solids["Front panel"]
+    win._write_step(stem + "_face.step", v.tolist(), t.tolist())
+    win._write_stl(stem + "_face.stl", (v * [1, -1, -1] + [0, 0, PILLAR_L + FACE_T]).tolist(), t.tolist())   # front side down
+    v, t = solids["Separator"]
+    win._write_step(stem + "_grid.step", v.tolist(), t.tolist())
+    win._write_stl(stem + "_grid.stl", v.tolist(), t.tolist())
+    verts, tris = [], []
+    for name, (v, t) in solids.items():
+        if name.startswith("Insert "):
+            tris += (t + len(verts)).tolist()
+            verts += v.tolist()
     win._write_stl(stem + "_inserts.stl", verts, tris)
-    win._dirty = False
-    return ok, objects
 
 
 def main():
@@ -944,34 +960,29 @@ def main():
     ap.add_argument("--panel", type=float, nargs=2, metavar=("W", "H"),
                     help="front panel in mm (default %g x %g at 20 mm digits, growing with them)" % PANEL)
     ap.add_argument("--simplecad", default=SIMPLECAD, help="folder of SimpleCAD.py")
+    ap.add_argument("--out", default=HERE, help="folder for the files")
     args = ap.parse_args()
-    SIMPLECAD = args.simplecad
+    SIMPLECAD, out = args.simplecad, os.path.abspath(args.out)          # before SimpleCAD changes the folder
     disp = Display(args.height, args.panel)
     bad = disp.check()
     if bad:
         print("this size does not work:")
         print("  " + "\n  ".join(bad[:8]))
         return 1
-    stem = os.path.join(HERE, "display_%g" % args.height)
-    project = stem + ".obj"
-    if os.path.exists(project):                    # never overwrite a project with the user's own assembly
-        with open(project, encoding="utf-8") as h:
-            if any(o.get("type") == "assembly" for o in json.load(h)["objects"]):
-                project = stem + "_new.obj"
-                print("%s.obj contains an assembly and stays as it is, writing %s" % (stem, project))
-                if os.path.exists(project):
-                    with open(project, encoding="utf-8") as g:
-                        if any(o.get("type") == "assembly" for o in json.load(g)["objects"]):
-                            print("that one contains an assembly too: rename or move it first")
-                            return 1
-    with open(project, "w", encoding="utf-8") as h:
-        json.dump({"format": "cad3d-project", "version": 1,
-                   "objects": build_project(disp).objects}, h, indent=1)
+    stem = os.path.join(out, "display_%g" % args.height)
+    project = os.path.join(out, "clock_display.obj" if args.height == 20 else "clock_display_%g.obj" % args.height)
     write_board(disp, stem)
     print("front panel %g x %g mm, total thickness %g mm, %d LEDs"
           % (2 * disp.hw, disp.top - disp.bottom, FACE_T + GRID_T, len(disp.leds)))
-    ok, _ = export(project, stem, args.simplecad)
-    return 0 if ok else 1
+    cad = load_simplecad(args.simplecad)
+    win = cad.MainWindow()
+    p = build_project(disp)
+    objects = p.load(win)
+    export(cad, win, objects, stem)
+    add_assembly(cad, p, objects, disp)
+    save_project(project, p.objects)
+    win._dirty = False
+    return 0
 
 
 if __name__ == "__main__":

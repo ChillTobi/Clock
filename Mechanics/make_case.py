@@ -7,20 +7,18 @@ x = 0 middle, y = 0 front, z = 0 under the floor, seen from the front. The main 
 parts side down; its socket J16 is plugged on the pins of the LED board. Two M3 screws from below go
 through the pillars that stand in the slots at the sides of the main board.
 """
-import json
 import math
 import os
 import sys
 
 import numpy as np
-from manifold3d import CrossSection
 
 import make_display as m
+from make_display import disc, holes, rect, join as union
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HARD = os.path.join(os.path.dirname(HERE), "Hardware")
 MAIN_STEP = os.path.join(HARD, "Main", "Clock.step")
-LED_STEP = os.path.join(HARD, "Display", "LED_Board.step")
 
 WALL = m.CASE_WALL                      # 4 mm all round, floor and top too
 RADIUS = 3.0                            # outer upright edges
@@ -50,25 +48,6 @@ LID_PILLAR, CASE_PILLAR = 8.6, 9.6      # widths; the slot is 10 mm
 HEAD_BORE, M3_HOLE, M3_PILOT = 6.2, 3.4, 2.5
 JOINT, SEAT = 40.0, 4.0                 # height where the pillars meet; plastic under the screw head
 OPEN_PLAY = 0.5                         # around the connectors
-
-
-def rect(x0, y0, x1, y1):
-    return CrossSection.square((x1 - x0, y1 - y0)).translate((x0, y0))
-
-
-def disc(c, dia):
-    return CrossSection.circle(dia / 2, 48).translate(tuple(c))
-
-
-def union(shapes):
-    out = CrossSection()
-    for s in shapes:
-        out += s
-    return out
-
-
-def holes(where, dia):
-    return union(disc(c, dia) for c in where)
 
 
 def layout():
@@ -110,16 +89,10 @@ def build():
     outline += rect(-W + RADIUS, 0, W - RADIUS, D) + rect(-W, RADIUS, W, D - RADIUS)
     slot = rect(-G, m.CASE_LIP, G, m.CASE_LIP + m.SLOT_T)
     screws = [at(*s) for s in SLOTS]
-    p, children = m.Project(), []
+    p = m.Project()
 
     def body(root, name, shape, z0, z1, colour, dx):
-        """One extrusion; every further one belongs to the first, so that all move as one part."""
-        loops = [[(x + dx, y) for x, y in ring] for ring in shape.simplify(0.001).to_polygons()]
-        s = p.surface(name + " level", z0)
-        if root is not None:
-            children.append((s, root))
-        p.extrude(name, p.sketch(name + " sketch", s, polygons=loops), z1 - z0, colour=colour)
-        return len(p.objects) - 1
+        return p.body(root, name, shape, z0, z1, colour=colour, dx=dx)
 
     # ---- case
     grey = (0.45, 0.47, 0.5)
@@ -161,37 +134,15 @@ def build():
     body(lid, "Lid pillars with screw hole", legs - holes(screws, M3_PILOT), JOINT + 0.2, solid_z, dark, dx)
     body(lid, "Lid rim", rim, g["high"] + 0.5, g["rim"], dark, dx)
     body(lid, "Lid tabs above the connectors", tabs, g["low"] + 0.3, g["rim"], dark, dx)
-    g.update(dx=dx, screws=screws, mounts=mounts, at=at, children=children)
+    g.update(dx=dx, screws=screws, mounts=mounts, at=at)
     return p, g
 
 
-def hang_on_roots(win, objects, children):
-    """Refer the levels of the further extrusions to a flat face of the first one."""
-    for root in sorted({r for _, r in children}):
-        three = [dict(o, parent=q) for o, q in zip(objects[root - 2:root + 1], (None, 0, 1))]     # level, sketch, body
-        first = win._objects_from_data({"format": "cad3d-project", "version": 1, "objects": json.loads(json.dumps(three))})[-1]
-        face, origin = next((i, np.asarray(f["frame"][0], float)) for i, f in enumerate(first["faces"]) if f.get("planar")
-                            and np.allclose(f["frame"][1:4], np.eye(3)))
-        for s, r in children:
-            if r == root:
-                objects[s].update(parent=root, face=face, offset=[float(x) for x in np.subtract(objects[s]["offset"], origin)])
-
-
-def fuse(cad, entries):
-    first, *rest = [(e["solid"][0], e["solid"][1], e["faces"]) for e in entries]
-    v, t, _ = cad.csg_subtract(first, rest, label="", union=True)
-    if not cad._mesh_is_closed(t):
-        raise ValueError("%s is not a closed solid" % entries[0]["name"])
-    return np.asarray(v, float), np.asarray(t, int)
-
-
-def add_assembly(cad, data, objects, g):
+def add_assembly(cad, p, objects, g):
     d, a = g["d"], cad.assembly_new()
 
-    def place(c, rotation, local, world):
-        """Turn the part, then bring its point `local` to `world`."""
-        c["rotation"], c["position"] = [float(r) for r in rotation], [0.0, 0.0, 0.0]
-        c["position"] = [float(x) for x in np.asarray(world, float) - cad.assembly_world_point(c, local)]
+    def place(c, *where):
+        m.place(cad, c, *where)
 
     def points(c):
         return np.vstack([b["vertices"] for b in c["bodies"]])
@@ -203,11 +154,8 @@ def add_assembly(cad, data, objects, g):
     for name, front in (("display_20_face.step", g["panel y"]), ("display_20_grid.step", g["panel y"] + m.FACE_T)):
         c = cad.assembly_add_file_component(a, os.path.join(HERE, name))
         place(c, (90, 0, 0), (0, 0, points(c)[:, 2].max()), (0, front, mid))
-    c = cad.assembly_add_file_component(a, LED_STEP)
-    v = points(c)
-    hole = np.array([d.screws[1][0] - d.cx, d.screws[1][1] - (d.top + d.bottom) / 2])
-    z = v[np.abs(np.hypot(*(v[:, :2] - hole).T) - 1.35) < 0.01][:, 2].max()
-    place(c, (90, 0, 0), (0, 0, z), (0, g["led y"], mid))
+    c, middle = m.add_led_board(cad, a, m.LED_STEP, d)
+    place(c, (90, 0, 0), middle, (0, g["led y"], mid))
     c = cad.assembly_add_file_component(a, MAIN_STEP)
     v = points(c)
     # the 4.2 mm holes give the place of the board in the file
@@ -219,8 +167,7 @@ def add_assembly(cad, data, objects, g):
     rim = v[on_rim(dy)]
     print("main board in the STEP: %d points of a hole found, offset %.2f, thickness %.2f" % (len(rim), dy, np.ptp(rim[:, 2])))
     place(c, (0, 180, 0), (-BOARD_W / 2, -dy, rim[:, 2].max()), (BOARD_W / 2, g["back y"], g["low"]))
-    data["objects"].append({"type": "assembly", "name": "Clock", "visible": True, "parent": None, "assembly": json.loads(
-        json.dumps(cad.assembly_to_data(a), default=lambda x: x.tolist() if hasattr(x, "tolist") else x))})
+    p.objects.append(m.assembly_entry(cad, "Clock", a))
 
 
 def main():
@@ -231,27 +178,17 @@ def main():
                                                      "low", "high", "rim", "under", "top")))
     cad = m.load_simplecad(m.SIMPLECAD)
     win = cad.MainWindow()
-    data = {"format": "cad3d-project", "version": 1, "objects": p.objects}
-    hang_on_roots(win, p.objects, g["children"])
-    objects = win._objects_from_data(json.loads(json.dumps(data)))
-    win.state["objects"] = objects
-    win._apply_cuts()
+    objects = p.load(win)
     for name, stem in (("Case", "clock_case"), ("Lid", "clock_lid")):
-        v, t = fuse(cad, [e for e in objects if e["type"] == "extrusion" and e["name"].startswith(name)])
+        v, t = m.part_solid(cad, objects, name)
         print("%s: closed, %.1f cm3, %s mm" % (name, abs(cad.mesh_volume(v.tolist(), t.tolist())) / 1000, " x ".join("%.1f" % s for s in np.ptp(v, axis=0))))
         if name == "Lid":                          # printed with its outside on the bed
             v = np.column_stack([v[:, 0] - g["dx"], g["depth"] - v[:, 1], g["top"] - v[:, 2]])
         win._write_stl(os.path.join(out, stem + ".stl"), v.tolist(), t.tolist())
         win._write_step(os.path.join(out, stem + ".step"), v.tolist(), t.tolist())
-    add_assembly(cad, data, objects, g)
-    if os.path.exists(project):
-        old = project[:-4] + "_previous.obj"
-        os.replace(project, old)
-        print("the project that was there is now", old)
-    with open(project, "w", encoding="utf-8") as h:
-        json.dump(data, h)
+    add_assembly(cad, p, objects, g)
+    m.save_project(project, p.objects)
     win._dirty = False
-    print("written", project, os.path.getsize(project) // 1024, "KB")
 
 
 if __name__ == "__main__":
