@@ -28,8 +28,19 @@ void system_init(void);
 #define system_wdt_reset() wdt_reset()
 
 /* USER CODE BEGIN declarations */
-/* 976 Hz tick, only for the Timer0 overflow interrupt */
-void System_IncTaskCounter(void);
+#define SYSTEM_TASKS    6           /* one per 976 Hz tick: each runs every 6.1 ms */
+
+/* 0 ... SYSTEM_TASKS - 1, written by the interrupt */
+extern volatile uint8_t System_TaskCounter;
+
+/* 976 Hz tick, only for the Timer0 overflow interrupt; inline, see timer.c */
+static inline __attribute__((always_inline)) void System_IncTaskCounter(void)
+{
+    uint8_t next = System_TaskCounter + 1;
+
+    System_TaskCounter = (next >= SYSTEM_TASKS) ? 0 : next;
+}
+
 /* call it in the main loop: runs one task per tick (system.c) */
 void System_Scheduler(void);
 /* USER CODE END declarations */

@@ -197,9 +197,10 @@ static void out1_apply(void)
         return;                                 /* the sound has the output */
     }
     if (relay_left != 0) {                      /* full on */
+        Sound_Off();
         OCR0A = 255;
         TCCR0A |= _BV(COM0A1);
-    } else {
+    } else if (!Sound_IsActive()) {             /* else it switches itself off */
         TCCR0A &= (uint8_t)~_BV(COM0A1);
         PWM_OUT_PORT &= (uint8_t)~PWM_OUT_MASK;
     }

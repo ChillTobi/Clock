@@ -229,6 +229,12 @@
     <Compile Include="history.h">
       <SubType>compile</SubType>
     </Compile>
+    <Compile Include="sound_isr.h">
+      <SubType>compile</SubType>
+    </Compile>
+    <Compile Include="display_isr.h">
+      <SubType>compile</SubType>
+    </Compile>
   </ItemGroup>
   <Import Project="$(AVRSTUDIO_EXE_PATH)\\Vs\\Compiler.targets" />
 </Project>

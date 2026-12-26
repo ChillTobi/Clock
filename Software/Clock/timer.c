@@ -11,11 +11,15 @@
 #include "timer.h"
 
 /* USER CODE BEGIN includes */
-#include "display.h"
+#include "display_isr.h"
+#include "sound_isr.h"
 #include "system.h"
 #include "calib.h"
-#include "sound.h"
 #include "board.h"
+
+/* The Timer0 interrupt runs every 32 us = 256 clock cycles. Everything it uses
+   is inline (display_isr.h, sound_isr.h, system.h): a single real function call
+   would make the compiler save all registers which a function may change. */
 
 /* TEST: 1 = DO_LED (PC3) is high while the Timer0 interrupt runs, to measure
    its load with an oscilloscope (period 32 us). The register saving before and

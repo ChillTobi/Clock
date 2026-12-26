@@ -27,6 +27,7 @@
 #include "dcf77.h"
 #include "ui.h"
 #include "alarm.h"
+#include "sound.h"
 
 #define BUTTON_READS    6           /* enough for the debouncing in sensors.c */
 
@@ -93,7 +94,8 @@ void LowPower_Task(void)
     uint8_t comparator;
     bool wake;
 
-    if (!Ui_CanSleep()) {
+    /* a sound which dies away would leave PWM_OUT at any level */
+    if (!Ui_CanSleep() || Sound_IsActive()) {
         return;
     }
 

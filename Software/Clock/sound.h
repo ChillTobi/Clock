@@ -6,7 +6,9 @@
 #ifndef SOUND_H_
 #define SOUND_H_
 
-#define SOUND_BEEP      0       /* beeps */
+#include <stdbool.h>
+
+#define SOUND_BEEP     0       /* beeps */
 #define SOUND_BIRDS     1
 #define SOUND_WATER     2
 #define SOUND_JOY       3       /* Ode to Joy */
@@ -21,13 +23,18 @@ void Sound_Play(unsigned char sound, unsigned char fade, unsigned char volume);
 /* changes the volume of the running sound at once, a running fade ends */
 void Sound_SetVolume(unsigned char volume);
 
-/* silent, PWM_OUT low */
+/* ends the sound without a click, PWM_OUT is low after about 25 ms */
 void Sound_Stop(void);
+
+/* silent at once, PWM_OUT low */
+void Sound_Off(void);
+
+/* true while a sound plays or dies away: PWM_OUT is in use, no sleep */
+bool Sound_IsActive(void);
 
 /* melody and volume: called by the scheduler every 6.144 ms */
 void Sound_Task(void);
 
-/* one output sample: only for the Timer0 overflow interrupt */
-void Sound_Sample(void);
+/* Sound_Sample(), for the Timer0 interrupt only, is in sound_isr.h */
 
 #endif /* SOUND_H_ */

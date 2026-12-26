@@ -24,11 +24,11 @@
  *
  * LIGHT
  * The LEDs on PC3 (DO_LED, high = on) use the same 32 steps, but in every slot:
- * 976 Hz, on for "light_level" of 32 steps.
+ * 976 Hz, on for "display_light" of 32 steps.
  *
  * BUFFERS
- * The main loop only writes segment_buffer (1 = segment on) and
- * brightness_buffer. The interrupt reads them at the start of each slot.
+ * The main loop only writes display_segments (1 = segment on) and
+ * display_brightness. The interrupt reads them at the start of each slot.
  */
 
 #include <avr/io.h>
@@ -37,17 +37,9 @@
 #include "board.h"
 #include "timer.h"
 #include "display.h"
-
-#define DIGIT_ALL_MASK  (DIGIT_1_MASK | DIGIT_2_MASK | DIGIT_3_MASK | \
-                         DIGIT_4_MASK | DIGIT_AUX_MASK | DIGIT_DAY_MASK)
+#include "display_isr.h"
 
 #define SEGMENTS_DASH   DISPLAY_SEG_G           /* "-": only the middle segment */
-
-/* PORTD bit of each slot, index = DISPLAY_DIGIT_x */
-static const uint8_t digit_mask[DISPLAY_DIGITS] = {
-    DIGIT_1_MASK, DIGIT_2_MASK, DIGIT_3_MASK,
-    DIGIT_4_MASK, DIGIT_AUX_MASK, DIGIT_DAY_MASK
-};
 
 /* segment patterns of 0 ... 9, bit 0 = segment A ... bit 6 = segment G */
 static const uint8_t font[10] = {
@@ -55,10 +47,11 @@ static const uint8_t font[10] = {
 };
 
 /* shared with the interrupt, single bytes: no locking needed */
-static volatile uint8_t segment_buffer[DISPLAY_DIGITS];
-static volatile uint8_t brightness_buffer[DISPLAY_DIGITS];
-static volatile uint8_t light_level;            /* 0 = off ... 31 */
-static volatile bool uart_mode;                 /* the digits are not multiplexed */
+volatile uint8_t display_segments[DISPLAY_DIGITS];
+volatile uint8_t display_brightness[DISPLAY_DIGITS];
+volatile uint8_t display_light;                 /* 0 = off ... 31 */
+volatile bool display_uart_mode;                /* the digits are not multiplexed */
+volatile uint8_t display_off_step = DISPLAY_NO_DIGIT;   /* see display_isr.h */
 
 /* only used in the main loop */
 static uint16_t display_number;
@@ -71,8 +64,8 @@ void Display_Init(void)
     uint8_t i;
 
     for (i = 0; i < DISPLAY_DIGITS; i++) {
-        segment_buffer[i] = 0;
-        brightness_buffer[i] = DISPLAY_BRIGHTNESS_MAX;
+        display_segments[i] = 0;
+        display_brightness[i] = DISPLAY_BRIGHTNESS_MAX;
     }
 
     timer0_start();                 /* the overflow interrupt is already enabled */
@@ -102,7 +95,7 @@ void Display_Main(void)
             pattern = font[value % 10];
             value /= 10;
         }
-        segment_buffer[i] = pattern | (segment_buffer[i] & DISPLAY_SEG_DP);
+        display_segments[i] = pattern | (display_segments[i] & DISPLAY_SEG_DP);
     }
 }
 
@@ -133,7 +126,7 @@ void Display_SetTemperature(int16_t tenths)
     number_changed = false;     /* a pending number must not overwrite it */
 
     for (i = 0; i < 4; i++) {
-        segment_buffer[DISPLAY_DIGIT_1 + i] = pattern[i];
+        display_segments[DISPLAY_DIGIT_1 + i] = pattern[i];
     }
 }
 
@@ -152,11 +145,11 @@ void Display_SetDecimalPoint(uint8_t digit, uint8_t on)
     {
         if (on)
         {
-            segment_buffer[digit] |= DISPLAY_SEG_DP;
+            display_segments[digit] |= DISPLAY_SEG_DP;
         }
         else
         {
-            segment_buffer[digit] &= (uint8_t)~DISPLAY_SEG_DP;
+            display_segments[digit] &= (uint8_t)~DISPLAY_SEG_DP;
         }
     }
 }
@@ -167,7 +160,7 @@ void Display_SetSegments(uint8_t digit, uint8_t segments)
 {
     if (digit < DISPLAY_DIGITS) 
     {
-        segment_buffer[digit] = segments;
+        display_segments[digit] = segments;
     }
 }
 
@@ -182,7 +175,7 @@ void Display_SetBrightness(uint8_t digit, uint8_t brightness)
             brightness= DISPLAY_PWM_MAX_STEP;     
         }
         
-        brightness_buffer[digit] = brightness;
+        display_brightness[digit] = brightness;
     }
 }
 
@@ -196,12 +189,12 @@ void Display_SetBrightnessAll(uint8_t brightness)
     }
 
     /* no loop: faster */
-    brightness_buffer[DISPLAY_DIGIT_1]   = brightness;
-    brightness_buffer[DISPLAY_DIGIT_2]   = brightness;
-    brightness_buffer[DISPLAY_DIGIT_3]   = brightness;
-    brightness_buffer[DISPLAY_DIGIT_4]   = brightness;
-    brightness_buffer[DISPLAY_DIGIT_AUX] = brightness;
-    brightness_buffer[DISPLAY_DIGIT_DAY] = brightness;
+    display_brightness[DISPLAY_DIGIT_1]   = brightness;
+    display_brightness[DISPLAY_DIGIT_2]   = brightness;
+    display_brightness[DISPLAY_DIGIT_3]   = brightness;
+    display_brightness[DISPLAY_DIGIT_4]   = brightness;
+    display_brightness[DISPLAY_DIGIT_AUX] = brightness;
+    display_brightness[DISPLAY_DIGIT_DAY] = brightness;
 }
 
 
@@ -211,7 +204,7 @@ void Display_SetLight(uint8_t level)
     if (level > DISPLAY_BRIGHTNESS_MAX) {
         level = DISPLAY_BRIGHTNESS_MAX;
     }
-    light_level = level;
+    display_light = level;
 }
 
 
@@ -219,7 +212,8 @@ void Display_SetLight(uint8_t level)
 void Display_SetUartMode(void)
 {
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
-        uart_mode = true;
+        display_uart_mode = true;
+        display_off_step = DISPLAY_NO_DIGIT;    /* also for the present slot */
         PORTD &= (uint8_t)~DIGIT_ALL_MASK;
         PORTB = DISPLAY_SEG_DP;
         PORTD |= DIGIT_3_MASK;
@@ -227,75 +221,4 @@ void Display_SetUartMode(void)
 }
 
 
-/*
- * Called by Timer0 at 31.25 kHz, two levels:
- *
- * multiplexer (976 Hz): every 32 calls the next time slot starts
- *     slot 0      1      2      3      4    5
- *          DIGIT1 DIGIT2 DIGIT3 DIGIT4 AUX  DAY     each digit: 163 Hz
- *
- * software PWM (31.25 kHz): the 32 steps inside one slot
- *     step 0: dark, change the digit
- *     step 1 ... brightness: the digit of this slot is on
- *
- * returns 0 when a new slot has started (976 Hz, the tick of the scheduler),
- * otherwise 1
- */
-uint8_t Display_Multiplexer(void)
-{
-    static uint8_t pwm_step;        /* 0 ... 31 */
-    static uint8_t slot;            /* 0 ... 5, the digit that has its turn */
-    static uint8_t level;           /* brightness of this digit */
-    static uint8_t light;           /* level of the LIGHT in this slot */
-    uint8_t retVal= 1;
-
-    pwm_step = (pwm_step + 1) & DISPLAY_PWM_MAX_STEP;
-
-    /* ---- LIGHT: on from step 0 to light - 1 ---- */
-    if (pwm_step == 0)
-    {
-        light = light_level;
-        if (light != 0)
-        {
-            DO_LED_PORT |= DO_LED_MASK;
-        }
-    }
-    else if (pwm_step == light)
-    {
-        DO_LED_PORT &= (uint8_t)~DO_LED_MASK;
-    }
-
-    if (uart_mode)                  /* only the tick */
-    {
-        return (pwm_step == 0) ? 0 : 1;
-    }
-
-    if (pwm_step == 0)
-    {
-        /* ---- multiplexer: next time slot, 976 Hz ---- */
-        PORTD &= (uint8_t)~DIGIT_ALL_MASK;
-
-        if (++slot >= DISPLAY_DIGITS)
-        {
-            slot = 0;
-        }
-        PORTB = segment_buffer[slot];
-        level = brightness_buffer[slot];
-
-        retVal= 0;
-    }
-    /* ---- software PWM inside the slot ---- */
-    else if (pwm_step == 1)
-    {
-        if (level != 0)
-        {
-            PORTD |= digit_mask[slot];
-        }
-    }
-    else if (pwm_step == (uint8_t)(level + 1))
-    {
-        PORTD &= (uint8_t)~digit_mask[slot];
-    }
-
-    return retVal;
-}
+/* Display_Multiplexer(), the interrupt part: see display_isr.h */
