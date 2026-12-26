@@ -41,23 +41,25 @@ An alarm closes any open menu, and unsaved settings are lost.</div>
   <tr><th>Button</th><th>Main use</th></tr>
   <tr><td><span class="key">SW1</span> (button 1)</td><td>time / date / alarms, next value in settings</td></tr>
   <tr><td><span class="key">SW2</span> (button 2)</td><td>temperatures, value up</td></tr>
-  <tr><td><span class="key">SW3</span> (button 3)</td><td>AUX LEDs, history, value down, sub menus</td></tr>
-  <tr><td><span class="key">SW4</span> (button 4)</td><td>dim AUX LEDs, back, alarm 1 / 2</td></tr>
+  <tr><td><span class="key">SW3</span> (button 3)</td><td>LIGHT on / brighter, history, value down, sub menus</td></tr>
+  <tr><td><span class="key">SW4</span> (button 4)</td><td>LIGHT darker / off, back, alarm 1 / 2</td></tr>
 </table>
 <p>Four digits show the values. The <b>day LEDs</b> show the weekdays Monday to Sunday.
 Two <b>alarm LEDs</b> (alarm 1, alarm 2) are on when the alarm has at least one weekday enabled.
-<b>SYNC</b> blinks while a DCF77 signal is there but the time was not received yet. It stays on once the clock was set by radio, and is off without a DCF77 signal.
+<b>MODE</b> is on in the timer mode. It blinks in the other views while the timer is running.
 A <b>short press</b> acts when the button is released. <b>Hold</b> means 2 seconds.
-After <b>10 s</b> without a button, the clock returns to the time and <b>drops unsaved changes</b>.</p>
+After <b>10 s</b> without a button (except while counting up in the timer mode), the clock returns to the time and <b>drops unsaved changes</b>.</p>
 
 <h2>2. Overview</h2>
 <div class="start">Normal mode (time)</div>
 <div class="hub">
   <a href="#views"><span class="key">SW1</span><br><b>Time, date, alarms</b></a>
   <a href="#temp"><span class="key">SW2</span><br><b>Temperatures and history</b></a>
-  <a href="#aux"><span class="key">SW3</span> / <span class="key">SW4</span><br><b>AUX LEDs</b></a>
-  <a href="#clock">Hold <span class="key">SW1</span> + <span class="key">SW2</span><br><b>Clock setting</b></a>
+  <a href="#light"><span class="key">SW3</span> / <span class="key">SW4</span><br><b>LIGHT</b></a>
+  <a href="#timer">Hold <span class="key">SW1</span><br><b>Timer</b></a>
+  <a href="#clock">Hold <span class="key">SW1</span> +<span class="key">SW2</span><br><b>Clock setting</b></a>
   <a href="#alarm">Hold <span class="key">SW1</span> + <span class="key">SW3</span><br><b>Alarm setting</b></a>
+  <a href="#ledalarm">Hold <span class="key">SW3</span> + <span class="key">SW4</span><br><b>LED alarm menu</b></a>
   <a href="#power">Hold <span class="key">SW1</span> + <span class="key">SW4</span><br><b>Power menu</b></a>
 </div>
 
@@ -82,24 +84,36 @@ After <b>10 s</b> without a button, the clock returns to the time and <b>drops u
   <div class="node"><i data-d=" 209" data-dp="134o"></i>Average</div><div class="arrow">SW2</div>
   <div class="node">back to<br>Now</div>
 </div>
-<h3>History of the last 7 days</h3>
+<h3>History: 31 days, 12 months, 10 years</h3>
 <div class="flow">
   <div class="node">Today</div><div class="arrow">SW3</div>
   <div class="node">1 day back<br><small>blinks</small></div><div class="arrow">SW3</div>
   <div class="node">&hellip;</div><div class="arrow">SW3</div>
-  <div class="node">7 days back<br><small>blinks</small></div><div class="arrow">SW3</div>
+  <div class="node">31 days back<br><small>blinks</small></div><div class="arrow">SW3</div>
   <div class="node">Today</div>
 </div>
-<p>On a past day the display blinks, the day LED shows its weekday, and <span class="key">SW2</span>
-switches minimum &rarr; maximum &rarr; average. <b>----</b> means there is no data.</p>
+<p>Hold <span class="key">SW3</span> to change from days to months and years:</p>
+<div class="flow">
+  <div class="node"><i data-d="2612" data-dp="2"></i>Days DD.MM</div><div class="arrow">hold SW3</div>
+  <div class="node"><i data-d="1226" data-dp="2"></i>Months MM.YY</div><div class="arrow">hold SW3</div>
+  <div class="node"><i data-d="2026"></i>Years</div><div class="arrow">hold SW3</div>
+  <div class="node">Today</div>
+</div>
+<p>After each step the display shows the date for 1 s, then the value blinks. <span class="key">SW3</span> goes one day, month or year back,
+<span class="key">SW2</span> switches minimum &rarr; maximum &rarr; average. On a past day the day LED shows its weekday.
+Months and years start with the present one, which contains only the days that are over.</p>
+<p>Four dashes mean there is no data, or the sensor is missing or defective.</p>
 
-<h2 id="aux">5. AUX LEDs</h2>
+<h2 id="light">5. LIGHT</h2>
 <table>
   <tr><th>Button</th><th>Action</th></tr>
-  <tr><td><span class="key">SW3</span></td><td>on, at the last level (first: 5). Held: after 0.5 s brighter, up to 31.<br>Not in the temperature views, there SW3 opens the history.</td></tr>
-  <tr><td><span class="key">SW4</span> held</td><td>darker, down to 1</td></tr>
-  <tr><td><span class="key">SW3</span> + <span class="key">SW4</span></td><td>off</td></tr>
+  <tr><td><span class="key">SW3</span></td><td>LIGHT is off: on, at the last level (first: 5)<br>LIGHT is on: one step brighter, up to 31<br>Not in the temperature views, there SW3 opens the history.</td></tr>
+  <tr><td><span class="key">SW4</span></td><td>one step darker, down to 1</td></tr>
+  <tr><td>Hold <span class="key">SW4</span></td><td>off, the level is kept</td></tr>
 </table>
+<p>In <b>power save</b> the LIGHT goes out together with the display, 30 s after the last button press (battery mode: 10 s).
+In <b>night off</b> it stays on when the display goes off. After a power failure it is off.</p>
+<p>An alarm can also fade the LIGHT up slowly, see <a href="#ledalarm">LED alarm menu</a>.</p>
 
 <h2 id="clock">6. Clock setting</h2>
 <p>Hold <span class="key">SW1</span> + <span class="key">SW2</span>. The display blinks. Release both buttons.</p>
@@ -133,6 +147,26 @@ alarm 1 (point on digit 1) and alarm 2 (point on digit 4).</p>
 </table>
 <p>Hold <span class="key">SW1</span>: save both alarms.</p>
 
+<h3 id="ledalarm">LED alarm menu (LIGHT with the alarm)</h3>
+<p>Hold <span class="key">SW3</span> + <span class="key">SW4</span> in normal mode. Release both buttons.</p>
+<div class="flow">
+  <div class="node"><i data-d="LEd1" data-dp="1"></i>Alarm 1 or 2<br><small>SW2 switches</small></div><div class="arrow">SW3</div>
+  <div class="node"><i data-d="L 20" data-dp="1"></i>Maximum level</div><div class="arrow">hold SW1</div>
+  <div class="node">saved, back to<br>Alarm 1 or 2</div>
+</div>
+<table>
+  <tr><th>Button</th><th>LEd1 / LEd2</th><th>Maximum level</th></tr>
+  <tr><td><span class="key">SW2</span></td><td>alarm 1 / 2</td><td>up, to 31</td></tr>
+  <tr><td><span class="key">SW3</span></td><td>set the level of this alarm</td><td>down, below 1: oF (no LIGHT)</td></tr>
+  <tr><td><span class="key">SW4</span></td><td>leave</td><td>back without saving</td></tr>
+  <tr><td>Hold <span class="key">SW1</span></td><td>&ndash;</td><td>save</td></tr>
+</table>
+<p>While you set the level, the LIGHT shows it.</p>
+<p>At the alarm time the LIGHT fades up to this level within 20 s. The sound starts 5 s after the LIGHT.
+<b>Snooze</b> switches the LIGHT off; after 5 minutes both start again.
+When another button switches the alarm off, the LIGHT stays on at the level it has reached;
+hold <span class="key">SW4</span> to switch it off. If nobody presses a button, it goes out with the sound after 5 minutes.</p>
+
 <h3>Sound menu (SW3 on a sound)</h3>
 <div class="flow">
   <div class="node"><i data-d="F on"></i>Fade in</div><div class="arrow">SW3</div>
@@ -146,6 +180,10 @@ alarm 1 (point on digit 1) and alarm 2 (point on digit 4).</p>
   <div class="node"><i data-d="H2O "></i>Water</div>
   <div class="node"><i data-d="JOY "></i>Ode to Joy</div>
 </div>
+<p>The selected sound plays while you are on this setting, without fading, so you hear the chosen volume at once.
+The volume steps are even to the ear; the default is 16, for waking up try 24 or more.
+With <b>fade in</b> an alarm starts at volume 10 and gets louder by one step about every second (22 s up to volume 32).
+At volume 10 or below there is no fading.</p>
 
 <h3>On-time menu (SW3 on OUt1)</h3>
 <div class="flow">
@@ -182,26 +220,71 @@ alarm 1 (point on digit 1) and alarm 2 (point on digit 4).</p>
 </table>
 <p>A brightness from 1 to 31 is used as it is. Only <b>Auto</b> follows the light in the room, from full brightness down to 15 % of it.</p>
 <p>In <b>power save</b> the display is off; any button switches it on for 30 s. At night a button does the same.
-On a dark display a short press only wakes it, but SW3 and SW4 still control the AUX LEDs.</p>
+On a dark display a short press only wakes it, but SW3 and SW4 still control the LIGHT.</p>
+<p>In <b>power save</b> the clock also <b>sleeps</b> while the display is off. Hold a button for about half a second to wake it.
+<b>Night off</b> only keeps the room dark: the clock stays awake and reacts to buttons at once.
+Alarms and the temperature history keep working. A DCF77 receiver is not read during sleep.</p>
 <div class="note"><b>Battery mode (in test, only if enabled in the firmware):</b> with 5 V on the light sensor input the clock
 assumes battery power. The display is then in power save and stays on for only 10 s after a button press, whatever mode is selected.
-<b>Auto</b> brightness is at its maximum (31). The AUX LEDs are not affected.
-While the display and the AUX LEDs are off, the clock sleeps to save power. Hold a button for about half a second to wake it.</div>
+<b>Auto</b> brightness is at its maximum (31). The LIGHT goes out together with the display.</div>
 
 <p><b>Overheating protection:</b> if the controller gets warmer than about 60 &deg;C, the display is dimmed step by step,
 down to brightness 8 at 80 &deg;C. It returns to your setting when the controller has cooled down.</p>
 
-<h2>9. Time synchronisation</h2>
+<h2 id="timer">9. Timer</h2>
+<p>Hold <span class="key">SW1</span> in normal mode. <b>MODE</b> goes on.</p>
+<div class="flow">
+  <div class="node"><i data-d="   0"></i>Reset</div>
+  <div class="node"><i data-d="1234" data-dp="2"></i>up to 1 minute<br><small>seconds, 1/100 s</small></div>
+  <div class="node"><i data-d="1234" data-dp=":"></i>up to 1 hour<br><small>minutes, seconds</small></div>
+  <div class="node"><i data-d="0134" data-dp=":"></i>from 1 hour<br><small>hours, minutes; the colon blinks</small></div>
+</div>
+<table>
+  <tr><th>Button</th><th>Action</th></tr>
+  <tr><td><span class="key">SW3</span></td><td>start, stop, continue (acts at once when pressed)</td></tr>
+  <tr><td><span class="key">SW4</span></td><td>stop and reset to 0</td></tr>
+  <tr><td>Hold <span class="key">SW1</span></td><td>back to the time. A running timer goes on and MODE blinks; hold SW1 to see it again</td></tr>
+</table>
+<p>While a running timer is shown, the display stays on, also in power save and at night. An alarm shows the time again, the timer goes on.
+The menus and the LIGHT buttons do not work in the timer mode. After 99:59 hours the timer starts again at 0.</p>
+
+<h3>Countdown</h3>
+<p>Press <span class="key">SW2</span> in the timer mode to switch between counting up and the countdown. The <b>alarm 1 LED</b> is on and the set time blinks.</p>
+<div class="flow">
+  <div class="node"><i data-d="0530" data-dp=":"></i>below 1 hour<br><small>minutes, seconds</small></div>
+  <div class="node"><i data-d="0130" data-dp=":"></i>from 1 hour<br><small>hours, minutes</small></div>
+</div>
+<table>
+  <tr><th>Button</th><th>Action</th></tr>
+  <tr><td><span class="key">SW3</span> / <span class="key">SW4</span></td><td>time up / down. Held: steps of 1 s, then 10 s, then 1 minute</td></tr>
+  <tr><td>Hold <span class="key">SW2</span></td><td>enable (start) or disable; not with 00:00</td></tr>
+  <tr><td><span class="key">SW2</span></td><td>back to counting up, only while the countdown is disabled</td></tr>
+  <tr><td>Hold <span class="key">SW1</span></td><td>back to the time, the countdown goes on</td></tr>
+</table>
+<p>While the countdown runs, the alarm 1 LED blinks. After 10 s without a button the clock shows the time and the countdown goes on;
+hold <span class="key">SW1</span> to see it again. Starting the countdown stops a timer that is counting up.</p>
+<p>At 0 the display blinks and the sound of alarm 1 plays with its volume. Any button switches it off, at the latest it ends after 5 minutes.
+The countdown is then disabled, the set time is kept.</p>
+
+<h2>10. Time synchronisation</h2>
 <p>The signal at SYNC_IN is detected automatically. With the 1 Hz of the real-time clock only the
 internal oscillator is calibrated. With a DCF77 receiver the time is also set by radio, including summer time.
 The first update needs at least 2-3 minutes of good reception.</p>
+
+<h2>11. UART mode (service)</h2>
+<p>Hold <span class="key">SW1</span> + <span class="key">SW2</span> + <span class="key">SW3</span> while switching the power on, for 3 s.
+The display goes off and only decimal points are lit. The clock now sends the time every second (hh:mm:ss) and every minute also the date (dd:mm:yyyy) and the temperature, with 19200 baud, 8N1.
+<b>T2026-12-27 14:30:00</b> sets the clock, <b>M</b> sends today's minimum, maximum and average temperature,
+<b>H</b> the whole history (days, months, years), <b>HERASE</b> erases it, <b>A</b> both alarms, <b>?</b> shows the help.
+<b>A1 06:30 1111100</b> sets the time and the days (Monday to Sunday) of alarm 1; all options are described in README.md.
+Alarms and buttons do not work in this mode. Switch the power off and on to leave it. The wiring is described in README.md.</p>
 
 <script>
 /* draws the 4 digit displays: data-d = characters, data-dp = digits with a point, ":" = colon, "o" = degree sign */
 var font = { "0":0x3F, "1":0x06, "2":0x5B, "3":0x4F, "4":0x66, "5":0x6D, "6":0x7D, "7":0x07,
   "8":0x7F, "9":0x6F, " ":0, "b":0x7C, "E":0x79, "P":0x73, "O":0x3F, "U":0x3E, "t":0x78,
   "n":0x54, "i":0x10, "r":0x50, "d":0x5E, "H":0x76, "J":0x1E, "Y":0x6E, "F":0x71, "o":0x5C,
-  "S":0x6D, "A":0x77, "h":0x74 };
+  "S":0x6D, "A":0x77, "h":0x74, "L":0x38 };
 /* segments A ... G */
 var seg = [[4,2,10,3],[13,4,3,10],[13,17,3,10],[4,26,10,3],[2,17,3,10],[2,4,3,10],[4,14,10,3]];
 

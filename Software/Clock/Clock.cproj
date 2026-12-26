@@ -157,12 +157,6 @@
     <Compile Include="display.h">
       <SubType>compile</SubType>
     </Compile>
-    <Compile Include="task.c">
-      <SubType>compile</SubType>
-    </Compile>
-    <Compile Include="task.h">
-      <SubType>compile</SubType>
-    </Compile>
     <Compile Include="sensors.c">
       <SubType>compile</SubType>
     </Compile>
@@ -209,6 +203,30 @@
       <SubType>compile</SubType>
     </Compile>
     <Compile Include="alarm.h">
+      <SubType>compile</SubType>
+    </Compile>
+    <Compile Include="stopwatch.c">
+      <SubType>compile</SubType>
+    </Compile>
+    <Compile Include="stopwatch.h">
+      <SubType>compile</SubType>
+    </Compile>
+    <Compile Include="countdown.h">
+      <SubType>compile</SubType>
+    </Compile>
+    <Compile Include="countdown.c">
+      <SubType>compile</SubType>
+    </Compile>
+    <Compile Include="uart.c">
+      <SubType>compile</SubType>
+    </Compile>
+    <Compile Include="uart.h">
+      <SubType>compile</SubType>
+    </Compile>
+    <Compile Include="history.c">
+      <SubType>compile</SubType>
+    </Compile>
+    <Compile Include="history.h">
       <SubType>compile</SubType>
     </Compile>
   </ItemGroup>

@@ -21,6 +21,7 @@
 #include "ui.h"
 #include "calib.h"
 #include "lowpower.h"
+#include "uart.h"
 
 /* USER CODE END includes */
 
@@ -32,15 +33,18 @@ int main(void)
     Display_Init();
     Ui_Init();
     Calib_Init();
+    Uart_CheckStart();                /* SW1 + SW2 + SW3 held: UART mode */
     /* USER CODE END main_init */
 
     while (1) {
         /* USER CODE BEGIN main_loop */
         Display_Main();
         System_Scheduler();
-#if BATTERY_MODE_ENABLE
-        LowPower_Task();
-#endif
+        if (Uart_IsActive()) {
+            Uart_Poll();
+        } else {
+            LowPower_Task();
+        }
         /* USER CODE END main_loop */
     }
 }

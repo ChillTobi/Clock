@@ -27,18 +27,18 @@
  * 0x0A         display brightness 1 - 31, 0 = automatic
  * 0x0B - 0x17  free
  * 0x18         magic byte of the state (0x5D)
- * 0x19         AUX level
+ * 0x19         LIGHT level 1 - 31
  * 0x1A - 0x1C  date of today's values: day, month, year
  * 0x1D - 0x1E  minimum temperature, 0.1 °C, low byte first
  * 0x1F - 0x20  maximum temperature, 0.1 °C, low byte first
  * 0x21 - 0x24  sum of the temperature samples, low byte first
  * 0x25 - 0x26  number of samples
  * 0x27         free
- * 0x28         magic byte of the alarms (0xA8)
- * 0x29 - 0x31  alarm 1: hour, minute, days, output, on-time s, min, h,
- *              fade, volume
- * 0x32 - 0x3A  alarm 2: the same
- * 0x3B - 0x3F  free (the history of past days is in the EEPROM)
+ * 0x28         magic byte of the alarms (0xA9)
+ * 0x29 - 0x32  alarm 1: hour, minute, days, output, on-time s, min, h,
+ *              fade, volume, LIGHT maximum (0 = off)
+ * 0x33 - 0x3C  alarm 2: the same
+ * 0x3D - 0x3F  free (the temperature history is in the EEPROM)
  */
 
 #ifndef RTC_H

@@ -68,4 +68,12 @@ void Display_SetBrightness(uint8_t digit, uint8_t brightness);
 /* the same brightness for all digits, AUX and DAY included */
 void Display_SetBrightnessAll(uint8_t brightness);
 
+/* the LIGHT (LEDs on PC3, high = on), independent of the digits:
+   0 = off ... DISPLAY_BRIGHTNESS_MAX, larger values are limited */
+void Display_SetLight(uint8_t level);
+
+/* UART mode, until the next reset: no multiplexing, DIGIT_3 and SEG_DP are on,
+   PD0 and PD1 are not written any more. The tick of the scheduler goes on */
+void Display_SetUartMode(void);
+
 #endif /* DISPLAY_H_ */

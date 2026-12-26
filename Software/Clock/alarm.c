@@ -3,15 +3,17 @@
  * The two alarms: stored values, alarm setting, ringing and snooze
  *
  * ui.c calls Alarm_Task() every 6.144 ms and hands over the buttons while
- * the alarm setting is active. The output PD6 belongs to ui.c (AUX LEDs):
- * Ui_AuxApply() brings it in line with OUT1 of an alarm.
+ * the alarm setting is active. The output PD6 is shared by the sound
+ * (sound.c) and OUT1, the sound comes first: see out1_apply().
  *
  * STORED in the battery backed RAM of the RTC, from address 32: a magic byte
  * and both alarms.
  */
 
+#include <avr/io.h>
 #include <avr/pgmspace.h>
 #include <string.h>
+#include "board.h"
 #include "rtc.h"
 #include "display.h"
 #include "sensors.h"
@@ -19,11 +21,12 @@
 #include "ui.h"
 #include "alarm.h"
 
-#define ALARM_MAGIC         0xA8        /* change it with alarm_t */
+#define ALARM_MAGIC         0xA9       /* change it with alarm_t */
 #define ALARM_ADDRESS       32          /* magic byte, then the alarms */
 
 #define RING_TIME           48828u      /* 5 min in calls of 6.144 ms */
 #define SNOOZE_MINUTES      5
+#define SOUND_DELAY         814         /* 5 s: the sound after the LIGHT */
 
 /* the part of the on-time which is set, in the order of SW3 */
 #define ON_NONE             0           /* not in a menu */
@@ -51,11 +54,17 @@
 #define ALARM_FIELD_OUTPUT  9
 #define ALARM_FIELDS        10
 
+/* LED alarm menu */
+#define LIGHT_CLOSED        0
+#define LIGHT_SELECT        1           /* alarm 1 or 2 */
+#define LIGHT_EDIT          2           /* its maximum level */
+
 /* days: bit0 = Monday ... bit6 = Sunday */
 typedef struct {
     uint8_t hour, min, days, output;
     uint8_t on_sec, on_min, on_hour;        /* on-time of OUT1 */
     uint8_t fade, volume;                   /* sound, volume 1 ... 32 */
+    uint8_t light;                          /* LIGHT fades up to it, 0 = off */
 } alarm_t;
 
 static alarm_t alarms[ALARM_COUNT];
@@ -63,10 +72,14 @@ static alarm_t alarms[ALARM_COUNT];
 static bool setting;                            /* alarm setting is active */
 static uint8_t alarm_index;                     /* 0: alarm 1, 1: alarm 2 */
 static uint8_t alarm_field;
+static uint8_t light_menu;                      /* LIGHT_..., with "setting" */
 static uint8_t on_unit;                         /* open menu: ON_..., MENU_... */
 static alarm_t alarm_edit[ALARM_COUNT];         /* both, until saved */
 
-static bool ringing;                    /* an alarm sound is playing */
+static bool ringing;                    /* an alarm sound is playing or follows
+                                           the LIGHT in a moment */
+static bool timer_ring;                 /* ... of the countdown, no snooze */
+static uint16_t sound_wait;            /* calls until the sound starts */
 static uint16_t ring_left;              /* calls until it stops by itself */
 static uint32_t relay_left;             /* seconds OUT1 stays on, 0 = off */
 static uint16_t snooze_left;            /* seconds until it rings again, 0 = no */
@@ -95,20 +108,57 @@ void Alarm_Init(void)
             alarms[i].on_hour = 0;
             alarms[i].fade = 1;
             alarms[i].volume = 16;
+            alarms[i].light = 0;
         }
     }
 }
 
 
-/* takes over one alarm (0 or 1) and writes all to the RTC RAM */
-static void alarm_store(uint8_t index, const alarm_t *alarm)
+/* takes over one alarm (0 or 1) and writes all to the RTC RAM; true: written */
+static bool alarm_store(uint8_t index, const alarm_t *alarm)
 {
     const uint8_t magic = ALARM_MAGIC;
 
     alarms[index] = *alarm;
 
-    rtc_ram_write(ALARM_ADDRESS + 1, (const uint8_t *)alarms, sizeof(alarms));
-    rtc_ram_write(ALARM_ADDRESS, &magic, 1);
+    return rtc_ram_write(ALARM_ADDRESS + 1, (const uint8_t *)alarms, sizeof(alarms)) == 0 &&
+           rtc_ram_write(ALARM_ADDRESS, &magic, 1) == 0;
+}
+
+
+void Alarm_GetConfig(uint8_t index, alarm_config_t *config)
+{
+    const alarm_t *alarm = &alarms[index];
+
+    config->hour = alarm->hour;
+    config->min = alarm->min;
+    config->days = alarm->days;
+    config->sound = alarm->output & OUTPUT_SOUND;
+    config->fade = alarm->fade;
+    config->volume = alarm->volume;
+    config->light = alarm->light;
+}
+
+
+bool Alarm_SetConfig(uint8_t index, const alarm_config_t *config)
+{
+    alarm_t alarm;
+
+    if (index >= ALARM_COUNT || config->hour > 23 || config->min > 59 ||
+        config->days > 0x7F || config->sound >= SOUND_COUNT || config->fade > 1 ||
+        config->volume < 1 || config->volume > SOUND_VOLUME_MAX ||
+        config->light > DISPLAY_BRIGHTNESS_MAX) {
+        return false;
+    }
+    alarm = alarms[index];                      /* keeps OUT1 */
+    alarm.hour = config->hour;
+    alarm.min = config->min;
+    alarm.days = config->days;
+    alarm.output = (alarm.output & (uint8_t)~OUTPUT_SOUND) | config->sound;
+    alarm.fade = config->fade;
+    alarm.volume = config->volume;
+    alarm.light = config->light;
+    return alarm_store(index, &alarm);
 }
 
 
@@ -140,6 +190,22 @@ static bool minute_is_new(const rtc_time_t *now)
 }
 
 
+/* PD6 after a change of OUT1 or the end of a sound */
+static void out1_apply(void)
+{
+    if (ringing) {
+        return;                                 /* the sound has the output */
+    }
+    if (relay_left != 0) {                      /* full on */
+        OCR0A = 255;
+        TCCR0A |= _BV(COM0A1);
+    } else {
+        TCCR0A &= (uint8_t)~_BV(COM0A1);
+        PWM_OUT_PORT &= (uint8_t)~PWM_OUT_MASK;
+    }
+}
+
+
 static void alarm_fire(const alarm_t *alarm)
 {
     uint32_t on_time = alarm->on_hour * 3600UL + alarm->on_min * 60u + alarm->on_sec;
@@ -148,21 +214,47 @@ static void alarm_fire(const alarm_t *alarm)
         if (on_time > relay_left) {             /* two alarms: the longer one */
             relay_left = on_time;
         }
-        Ui_AuxApply();
+        out1_apply();
     } else {
         snoozed = *alarm;
+        Sound_Stop();                           /* a preview may be playing */
+        out1_apply();
         ringing = true;
+        timer_ring = false;                     /* an alarm comes first */
         ring_left = RING_TIME;
-        Sound_Play(alarm->output & OUTPUT_SOUND, alarm->fade, alarm->volume);
+        /* with LIGHT the sound comes later. 1: in the next call */
+        sound_wait = (alarm->light != 0) ? SOUND_DELAY : 1;
     }
+    if (alarm->light != 0) {
+        Ui_LightFade(alarm->light);
+    }
+}
+
+
+/* the countdown has reached 0: sound and volume of alarm 1, without fade. Any
+   button stops it, at the latest after 5 minutes. A snooze goes on */
+void Alarm_RingTimer(void)
+{
+    ringing = true;
+    timer_ring = true;
+    ring_left = RING_TIME;
+    sound_wait = 0;
+    Sound_Play(alarms[0].output & OUTPUT_SOUND, 0, alarms[0].volume);
+}
+
+
+bool Alarm_IsTimerRinging(void)
+{
+    return timer_ring;
 }
 
 
 static void ring_stop(void)
 {
     ringing = false;
+    timer_ring = false;
     Sound_Stop();
-    Ui_AuxApply();                              /* OUT1 or AUX LEDs as before */
+    out1_apply();                               /* OUT1 as before */
 }
 
 
@@ -171,7 +263,8 @@ static void ring_stop(void)
  *   sound   SW1: snooze, it rings again after SNOOZE_MINUTES
  *           any other button: off. At the latest after 5 minutes
  *   OUT1    after the on-time, or SW3 + SW4
- * returns ALARM_SILENCED / ALARM_STARTED
+ * With LIGHT the sound starts SOUND_DELAY after it, the buttons work at once.
+ * returns ALARM_SILENCED / ALARM_SNOOZED / ALARM_STARTED
  */
 uint8_t Alarm_Task(uint8_t buttons, uint8_t pressed)
 {
@@ -184,13 +277,22 @@ uint8_t Alarm_Task(uint8_t buttons, uint8_t pressed)
     if (ringing && (pressed || --ring_left == 0)) {
         if (pressed) {              /* not: the 5 minutes are over */
             result = ALARM_SILENCED;
-            snooze_left = (pressed == SENSORS_SW1) ? SNOOZE_MINUTES * 60u : 0;
+            if (!timer_ring) {
+                snooze_left = 0;
+                if (pressed == SENSORS_SW1) {
+                    snooze_left = SNOOZE_MINUTES * 60u;
+                    result |= ALARM_SNOOZED;
+                }
+            }
         }
         ring_stop();
     }
+    if (ringing && sound_wait != 0 && --sound_wait == 0) {
+        Sound_Play(snoozed.output & OUTPUT_SOUND, snoozed.fade, snoozed.volume);
+    }
     if (relay_left != 0 && buttons == (SENSORS_SW3 | SENSORS_SW4)) {
         relay_left = 0;
-        Ui_AuxApply();
+        out1_apply();
     }
 
     if (++count < UPDATE_PERIOD && !alarm_pending) {
@@ -207,7 +309,7 @@ uint8_t Alarm_Task(uint8_t buttons, uint8_t pressed)
     if (now.sec != last_sec) {
         last_sec = now.sec;
         if (relay_left != 0 && --relay_left == 0) {
-            Ui_AuxApply();
+            out1_apply();
         }
         if (snooze_left != 0 && --snooze_left == 0) {
             alarm_fire(&snoozed);
@@ -272,7 +374,16 @@ void Alarm_StartSetting(void)
     alarm_index = 0;
     alarm_field = ALARM_FIELD_MIN;
     on_unit = ON_NONE;
+    light_menu = LIGHT_CLOSED;
     Ui_ShowSetting();
+}
+
+
+/* LED alarm menu: a part of the alarm setting with its own buttons */
+void Alarm_StartLightMenu(void)
+{
+    Alarm_StartSetting();
+    light_menu = LIGHT_SELECT;
 }
 
 
@@ -280,6 +391,7 @@ void Alarm_CloseSetting(void)
 {
     setting = false;
     on_unit = ON_NONE;
+    light_menu = LIGHT_CLOSED;
 }
 
 
@@ -290,13 +402,23 @@ bool Alarm_IsSetting(void)
 
 
 /* SW1 held: save both alarms. SW3 held in a menu: save this alarm, back to
-   the output display */
+   the output display. LED alarm menu, SW1 held: save the level, back to the
+   selection */
 bool Alarm_LongPress(uint8_t buttons)
 {
     uint8_t i;
 
     if (!setting) {
         return false;
+    }
+    if (light_menu != LIGHT_CLOSED) {
+        if (light_menu != LIGHT_EDIT || buttons != SENSORS_SW1) {
+            return false;
+        }
+        alarm_store(alarm_index, &alarm_edit[alarm_index]);
+        light_menu = LIGHT_SELECT;
+        Ui_ShowSetting();
+        return true;
     }
     if (on_unit == ON_NONE && buttons == SENSORS_SW1) {
         for (i = 0; i < ALARM_COUNT; i++) {
@@ -316,10 +438,32 @@ bool Alarm_LongPress(uint8_t buttons)
 }
 
 
+/* LED alarm menu. Selection: SW2 = alarm 1 / 2, SW3 = set its level, SW4 =
+   leave. Level: SW4 = back without saving */
+static void light_short_press(uint8_t button)
+{
+    if (light_menu == LIGHT_EDIT) {
+        if (button == SENSORS_SW4) {
+            alarm_edit[alarm_index].light = alarms[alarm_index].light;
+            light_menu = LIGHT_SELECT;
+        }
+    } else if (button == SENSORS_SW2) {
+        alarm_index = (alarm_index + 1) % ALARM_COUNT;
+    } else if (button == SENSORS_SW3) {
+        light_menu = LIGHT_EDIT;
+    } else if (button == SENSORS_SW4) {
+        Alarm_CloseSetting();
+    }
+    Ui_ShowSetting();
+}
+
+
 /* a short press of one button, at the release */
 void Alarm_ShortPress(uint8_t button)
 {
-    if (on_unit != ON_NONE) {
+    if (light_menu != LIGHT_CLOSED) {
+        light_short_press(button);
+    } else if (on_unit != ON_NONE) {
         if (button == SENSORS_SW3) {                /* next part */
             if (on_unit == ON_HOURS) {
                 on_unit = ON_SECONDS;
@@ -420,9 +564,40 @@ static void field_buttons(uint8_t buttons, uint8_t pressed)
 }
 
 
+/* maximum level of the LIGHT: SW2 up, SW3 down (held: repeats), 0 = off */
+static void light_buttons(uint8_t buttons, uint8_t pressed)
+{
+    static uint8_t hold;
+    uint8_t *light = &alarm_edit[alarm_index].light;
+
+    if (light_menu != LIGHT_EDIT ||
+        (buttons != SENSORS_SW2 && buttons != SENSORS_SW3)) {
+        hold = 0;
+        return;
+    }
+
+    if (pressed) {
+        hold = 0;
+    } else if (++hold >= HOLD_DELAY) {
+        hold = HOLD_DELAY - HOLD_STEP;
+    } else {
+        return;
+    }
+
+    if (buttons == SENSORS_SW2 && *light < DISPLAY_BRIGHTNESS_MAX) {
+        (*light)++;
+    } else if (buttons == SENSORS_SW3 && *light > 0) {
+        (*light)--;
+    }
+    Ui_ShowSetting();
+}
+
+
 void Alarm_Buttons(uint8_t buttons, uint8_t pressed)
 {
-    if (on_unit != ON_NONE) {
+    if (light_menu != LIGHT_CLOSED) {
+        light_buttons(buttons, pressed);
+    } else if (on_unit != ON_NONE) {
         menu_buttons(buttons, pressed);
     } else {
         field_buttons(buttons, pressed);
@@ -459,10 +634,20 @@ void Alarm_UpdatePreview(void)
 
     if (wanted == NO_PREVIEW) {
         Sound_Stop();
-        Ui_AuxApply();              /* back to the state of the AUX LEDs */
+        out1_apply();               /* OUT1 as before */
     } else {
         Sound_Play(wanted, 0, loudness);
     }
+}
+
+
+/* the LIGHT shows its maximum while it is being set */
+uint8_t Alarm_LightPreview(void)
+{
+    if (setting && light_menu == LIGHT_EDIT) {
+        return alarm_edit[alarm_index].light;
+    }
+    return ALARM_NO_LIGHT_PREVIEW;
 }
 
 
@@ -491,7 +676,24 @@ uint8_t Alarm_DrawSetting(bool blink_on)
     uint8_t days = alarm->days;
     uint8_t i;
 
-    if (on_unit == MENU_FADE) {
+    if (light_menu == LIGHT_SELECT) {
+        /* "LEd1" or "LEd2", the number blinks */
+        Display_SetSegments(DISPLAY_DIGIT_1, 0x38);
+        Display_SetSegments(DISPLAY_DIGIT_2, 0x79);
+        Display_SetSegments(DISPLAY_DIGIT_3, 0x5E);
+        Display_SetSegments(DISPLAY_DIGIT_4,
+                            blink_on ? Display_DigitPattern(alarm_index + 1) : 0);
+    } else if (light_menu == LIGHT_EDIT) {
+        /* "L 20" or "L oF", the value blinks */
+        Display_SetSegments(DISPLAY_DIGIT_1, 0x38);
+        Display_SetSegments(DISPLAY_DIGIT_2, 0);
+        if (blink_on && alarm->light != 0) {
+            Ui_ShowPair(DISPLAY_DIGIT_3, alarm->light);
+        } else {
+            Display_SetSegments(DISPLAY_DIGIT_3, blink_on ? 0x5C : 0);
+            Display_SetSegments(DISPLAY_DIGIT_4, blink_on ? 0x71 : 0);
+        }
+    } else if (on_unit == MENU_FADE) {
         /* "F on" or "F oF", on / oF blinks */
         Display_SetSegments(DISPLAY_DIGIT_1, 0x71);
         Display_SetSegments(DISPLAY_DIGIT_2, 0);

@@ -65,11 +65,13 @@ static uint32_t pause;                  /* calls until the next write is allowed
 static volatile uint16_t overflows; /* upper 16 bit of the time */
 static volatile uint32_t period;    /* counts of the last second */
 static volatile bool ready;         /* a new period is there */
+static volatile uint8_t edges;      /* captured edges, wraps */
 
 static uint8_t samples;             /* seconds to average, 0 = off */
 static uint8_t collected;           /* valid periods in sum */
 static uint32_t sum;
 static bool skip = true;            /* the next capture is no full period */
+static uint32_t second = PERIOD_NOMINAL;    /* last valid average */
 
 
 /* small steps: the oscillator must not jump */
@@ -172,6 +174,35 @@ void Calib_Capture(uint16_t capture)
     period = now - last;
     last = now;
     ready = true;
+    edges++;
+}
+
+
+/* the same 32 bit time as in Calib_Capture(), for the main loop */
+uint32_t Calib_GetTime(void)
+{
+    uint16_t high, low;
+
+    ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+        low = TCNT1;
+        high = overflows;
+        if ((TIFR1 & _BV(TOV1)) && low < 0x8000) {
+            high++;                     /* its interrupt is still pending */
+        }
+    }
+    return ((uint32_t)high << 16) | low;
+}
+
+
+uint32_t Calib_GetSecond(void)
+{
+    return second;
+}
+
+
+uint8_t Calib_GetEdges(void)
+{
+    return edges;
 }
 
 
@@ -236,6 +267,7 @@ void Calib_Task(void)
         return;
     }
     measured = sum / collected;
+    second = measured;
     sum = 0;
     collected = 0;
 

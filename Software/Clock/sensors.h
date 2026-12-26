@@ -35,6 +35,9 @@ void Sensors_ReadButtons(void);
 void Sensors_ReadLight(void);
 void Sensors_ReadTemperature(void);
 
+/* measures the NTC at once and returns it, not while the chip is measured */
+int16_t Sensors_MeasureTemperature(void);
+
 /* temperature of the ATmega itself, only for the power limit (not logged).
    Call it every 6.144 ms, it measures every 5 s */
 void Sensors_ReadChipTemperature(void);

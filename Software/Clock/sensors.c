@@ -178,6 +178,20 @@ void Sensors_ReadTemperature(void)
 }
 
 
+/* all samples at once (about 7 ms), for the wake up from sleep */
+int16_t Sensors_MeasureTemperature(void)
+{
+    uint16_t sum = 0;
+    uint8_t i;
+
+    for (i = 0; i < TEMP_SAMPLES; i++) {
+        sum += adc_read(ADC_CH_AIN_TEMP);
+    }
+    temperature = ntc_temperature(sum / (TEMP_SAMPLES / 16));
+    return temperature;
+}
+
+
 /* one step per call: select the reference, wait, measure, back to AVCC */
 void Sensors_ReadChipTemperature(void)
 {

@@ -150,7 +150,7 @@ void Sync_Task(void)
 }
 
 
-/* the detected source, for the SYNC LEDs */
+/* the detected source */
 sync_source_t Sync_GetSource(void)
 {
     return source;

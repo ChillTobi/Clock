@@ -26,11 +26,14 @@
  *
  *   tick    0        1       2        3         4        5
  *         buttons  light   temp.    Ui        Ui       Sync, Calib,
- *         (ADC0)   (ADC1)  (ADC2)   buttons   update   Sound
+ *         (ADC0)   (ADC1)  (ADC2)   buttons   update   Sound,
+ *                          and chip and alarms         watchdog
  *
  * So every task runs every 6.144 ms. A task which takes longer than a tick
  * delays the following ones and ticks can be missed; the display is not
  * affected, it runs in the interrupt.
+ *
+ * UART mode (uart.c): no Ui tasks and no alarms, tick 4 calls Uart_Task() instead.
  */
 
 #include "display.h"
@@ -39,6 +42,7 @@
 #include "calib.h"
 #include "sync.h"
 #include "sound.h"
+#include "uart.h"
 
 #define SYSTEM_TASKS    6           /* one per 976 Hz tick: each runs every 6.1 ms */
 
@@ -117,11 +121,21 @@ void System_Scheduler(void)
         break;
 
         case 3:
-            Ui_Buttons();
+            if (!Uart_IsActive())
+            {
+                Ui_Buttons();
+            }
         break;
 
         case 4:
-            Ui_Update();
+            if (Uart_IsActive())
+            {
+                Uart_Task();
+            }
+            else
+            {
+                Ui_Update();
+            }
         break;
         
         case 5:
