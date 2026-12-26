@@ -58,7 +58,7 @@ TEXT_H = 5.0            # words in the front panel: height of the capitals
 TEXT_FONT = "Arial"     # bold, strokes thickened by TEXT_BOLDER in x and y
 TEXT_BOLDER = (0.15, 0.36)          # makes the strokes 1.1 mm or more
 LETTER_GAP = 0.85                   # between two letters
-STENCIL = 0.8                       # bridge that holds the centre of O, A, R
+STENCIL = 0.8                       # bridge that holds the centre of O, D, A, R
 WORD_EDGE = 0.6                     # light chamber wider than the word, each side
 WORD_PLATE = 1.3                    # plate behind the letters wider than the word, held by the separator
 DIGIT_GAP = 5.9                     # least room between two digits (colon chamber and two walls)
@@ -390,7 +390,7 @@ def word(text):
             x0, x1 = min(v[0] for v in hole), max(v[0] for v in hole)
             y = (min(v[1] for v in hole) + max(v[1] for v in hole)) / 2
             x = x0 + 0.12 + STENCIL / 2 if letter == "R" else (x0 + x1) / 2
-            end = -1.0 if letter == "O" else 0.45      # A and R: into the gap between the legs
+            end = -1.0 if letter in "OD" else 0.45     # A and R: into the gap between the legs
             bar = [(x - STENCIL / 2, end), (x + STENCIL / 2, end), (x + STENCIL / 2, y), (x - STENCIL / 2, y)]
             cut = union([hole, bar], windows=[outer])
             if len(cut) != 1 or len(holes) != 1:
@@ -439,13 +439,16 @@ class Display:
                 window = circle_poly(led, diameter / 2)
             letters = None
             if group == "word":                        # opening = the letters, window = the box around them
-                letters = [[add(v, led) for v in c] for c in word(name)]
+                letters = [[add(v, led) for v in c] for c in word(self.word_text.get(name, name))]
                 window = box([v for c in letters for v in c])
             self.emitters[name] = {"led": led, "window": ccw(window), "d": diameter, "group": group,
                                    "letters": letters, "count": leds}
 
-        # a word may have several LEDs side by side in its one chamber
-        self.word_leds = {"SYNC": 2}
+        # a word may have several LEDs side by side in its one chamber: how many, and their distance. The
+        # distance is fixed, because the LED board is made for it, whatever the word is
+        self.word_leds = {"SYNC": (2, 9.897)}
+        # printed word, if it differs from the name of the LEDs on the LED board
+        self.word_text = {"SYNC": "MODE"}
 
         d = 0.46                                       # ends of the segments: keeps GAP despite the slant
         ya, yg, yd = H / 2 - S / 2, 0.0, -H / 2 + S / 2
@@ -486,7 +489,7 @@ class Display:
         self.ties.append(("COL_TOP", "COL_BOT"))
         xa = xd[3] + W / 2 + 15.0 * f
         for name, y in (("AL1", 10.0), ("AL2", 1.0), ("SYNC", -8.0)):
-            emitter(name, (xa, y * f), "word", leds=self.word_leds.get(name, 1))
+            emitter(name, (xa, y * f), "word", leds=self.word_leds.get(name, (1, 0.0))[0])
         day_y = -H / 2 - 8.0 * f
         for i, name in enumerate(["MO", "TU", "WE", "TH", "FR", "SA", "SU"]):
             emitter(name, ((i - 3) * 14.5 * f, day_y), "word")
@@ -496,13 +499,15 @@ class Display:
         high = max(max(v[1] for v in e["window"]) for e in self.emitters.values())
         low = min(min(v[1] for v in e["window"]) for e in self.emitters.values())
         left = min(min(v[0] for v in e["window"]) for e in self.emitters.values())
-        right = max(max(v[0] for v in e["window"]) for e in self.emitters.values())
+        # (words with several LEDs count with their LEDs, so that a longer word does not move the panel)
+        right = max(e["led"][0] + e["count"] / 2 * self.word_leds[n][1] if n in self.word_leds else
+                    max(v[0] for v in e["window"]) for n, e in self.emitters.items())
         self.cx = round((left + right) / 2, 1)         # middle of the panel, seen from the colon
         self.leds = {}                                 # every single LED: name -> (x, y)
         for n, e in self.emitters.items():
-            wide = max(v[0] for v in e["window"]) - min(v[0] for v in e["window"])
+            step = self.word_leds.get(n, (1, 0.0))[1]
             for i in range(e["count"]):
-                x = e["led"][0] + wide * ((i + 0.5) / e["count"] - 0.5) if e["count"] > 1 else e["led"][0]
+                x = e["led"][0] + step * (i - (e["count"] - 1) / 2)
                 self.leds[n + (str(i + 1) if e["count"] > 1 else "")] = (x, e["led"][1])
         self.top = (high + low + height) / 2           # everything in the middle of its height
         self.bottom = self.top - height
@@ -820,8 +825,8 @@ def build_project(disp):
         root = p.body(None, "Insert " + group, tops + ties, 0.0, TIE_T, **look)
         p.body(root, "Insert %s, segments" % group, tops, TIE_T, FACE_T, **look)
     for n in words:
-        root = p.body(None, "Insert " + n, poly(box(em[n]["window"], WORD_PLATE)), 0.0, TIE_T, **look)
-        p.body(root, "Insert %s, letters" % n, join(poly(c) for opening in em[n]["letters"] for c in inset(opening, PLAY)),
+        root = p.body(None, "Insert " + disp.word_text.get(n, n), poly(box(em[n]["window"], WORD_PLATE)), 0.0, TIE_T, **look)
+        p.body(root, "Insert %s, letters" % disp.word_text.get(n, n), join(poly(c) for opening in em[n]["letters"] for c in inset(opening, PLAY)),
                TIE_T, FACE_T, **look)
     return p
 
