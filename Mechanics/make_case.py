@@ -32,6 +32,7 @@ SOCKET_FACE = 97.37                     # v of the front of J16
 SOCKET_MID = 2.54                       # middle of its two rows below the board
 JACK = (13.95, 23.06, 10.7)             # u from, to; height below the board
 RELAYS = [(62.35, 79.45, 8.6), (84.45, 101.55, 8.6)]
+UART = (44.03, 59.27, 2.8)              # plug of the FTDI cable (6 x 2.54 mm) on J13
 # LED board and how the two boards meet
 LED_BOARD_T, HEADER_BODY = 1.6, 2.54
 PLUG_GAP = 0.3                          # J16 to the plastic of the pin header
@@ -101,13 +102,16 @@ def build():
     relays = union([opening(a, b, OPEN_PLAY) for a, b, _ in RELAYS])
     jack_z = g["low"] - JACK[2] - OPEN_PLAY
     relay_z = g["low"] - RELAYS[0][2] - OPEN_PLAY
+    uart = opening(UART[0], UART[1], OPEN_PLAY)
+    uart_z = g["low"] - UART[2] - OPEN_PLAY
     posts = union([pillar(s, CASE_PILLAR, H + 1) for s in screws])
     floor = m.CASE_WALL - m.CASE_GROOVE
     case = body(None, "Case", outline - holes(screws, HEAD_BORE), 0, floor, grey, 0)
     body(case, "Case floor with panel groove", outline - slot - holes(screws, HEAD_BORE), floor, WALL, grey, 0)
     body(case, "Case walls", walls, WALL, jack_z, grey, 0)
     body(case, "Case walls beside the DC jack", walls - jack, jack_z, relay_z, grey, 0)
-    body(case, "Case walls beside the connectors", walls - jack - relays, relay_z, g["rim"], grey, 0)
+    body(case, "Case walls beside the connectors", walls - jack - relays, relay_z, uart_z, grey, 0)
+    body(case, "Case walls beside the UART plug", walls - jack - relays - uart, uart_z, g["rim"], grey, 0)
     body(case, "Case pillars", posts - holes(screws, HEAD_BORE), WALL, JOINT - SEAT, grey, 0)
     body(case, "Case pillars, screw seat", posts - holes(screws, M3_HOLE), JOINT - SEAT, JOINT, grey, 0)
 
@@ -124,7 +128,7 @@ def build():
     legs = union([pillar(s, LID_PILLAR, rim_out) for s in screws])
     solid_z = JOINT + 13.5
     rim = rect(-rim_out, behind + 12, rim_out, rear_out) - rect(-rim_in, behind, rim_in, rear_in)
-    tabs = union([opening(a, b, OPEN_PLAY - 0.2) for a, b, _ in [JACK] + RELAYS]) ^ rect(-W, R, W, D)
+    tabs = union([opening(a, b, OPEN_PLAY - 0.2) for a, b, _ in [JACK, UART] + RELAYS]) ^ rect(-W, R, W, D)
     lid = body(None, "Lid", outline - lights, g["under"] + M4_DEEP, g["top"], dark, dx)
     body(lid, "Lid, lower half of the top", outline - lights - pilots, g["under"], g["under"] + M4_DEEP, dark, dx)
     body(lid, "Lid walls", ring, seat, g["under"], dark, dx)
