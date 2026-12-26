@@ -47,6 +47,7 @@ chip temperature is measured with the internal 1.1 V reference.
 | `stopwatch.c` | timer mode, 10 ms resolution, time base Timer1 (`calib.c`) |
 | `countdown.c` | timer mode, countdown, same time base |
 | `sound.c` | DDS tones, noise, melody |
+| `display_isr.h`, `sound_isr.h` | the parts of display and sound inside the Timer0 interrupt, inline |
 | `sync.c` | detects the signal on `SYNC_IN` |
 | `dcf77.c` | decodes the DCF77 telegram, sets the RTC |
 | `calib.c` | calibrates the RC oscillator against `SYNC_IN` |
@@ -146,4 +147,6 @@ Set in the generator: low `0xE2`, high `0xD9`, extended `0xFF`. Recommended:
 
 - NTC table: calculated for B = 3977, compare with the data sheet
 - `LUX_NA_PER_LUX`: light sensors vary, compare with a lux meter
+- Speaker on `PWM_OUT`: while a sound plays, also in its pauses, the PWM has a mean value
+  of 50 %. Without a coupling capacitor a direct current flows through the speaker
 - `CHIP_OFFSET`: the chip temperature sensor differs by about 10 °C

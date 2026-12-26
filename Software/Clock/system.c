@@ -22,7 +22,7 @@
  * SCHEDULER
  * The main loop calls System_Scheduler() all the time. The display multiplexer
  * starts a new time slot every 1.024 ms (976 Hz), the Timer0 interrupt then
- * counts TaskCounter one up. Each value of the counter has its task:
+ * counts System_TaskCounter one up. Each value of the counter has its task:
  *
  *   tick    0        1       2        3         4        5
  *         buttons  light   temp.    Ui        Ui       Sync, Calib,
@@ -44,10 +44,8 @@
 #include "sound.h"
 #include "uart.h"
 
-#define SYSTEM_TASKS    6           /* one per 976 Hz tick: each runs every 6.1 ms */
-
-/* 0 ... SYSTEM_TASKS - 1, written by the interrupt */
-static volatile uint8_t TaskCounter= 0;
+/* 0 ... SYSTEM_TASKS - 1, written by System_IncTaskCounter() in system.h */
+volatile uint8_t System_TaskCounter= 0;
 /* USER CODE END includes */
 
 #if F_CPU != 8000000UL
@@ -97,7 +95,7 @@ void system_init(void)
 void System_Scheduler(void)
 {
     static uint8_t lastTask = SYSTEM_TASKS;
-    uint8_t task = TaskCounter;
+    uint8_t task = System_TaskCounter;
 
     if (task == lastTask)       /* each task only once per tick */
     {
@@ -149,13 +147,4 @@ void System_Scheduler(void)
     }
 }
 
-
-/* the tick, only for the Timer0 overflow interrupt */
-void System_IncTaskCounter(void)
-{
-    if (++TaskCounter >= SYSTEM_TASKS)
-    {
-        TaskCounter = 0;
-    }
-}
 /* USER CODE END functions */

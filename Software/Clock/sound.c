@@ -3,13 +3,18 @@
  * Two levels, like the display:
  *   Sound_Sample() (31.25 kHz) makes the wave form: a sine by DDS, or
  *                  filtered noise (water). The PWM duty is the sample.
+ *                  It is in sound_isr.h, as a part of the Timer0 interrupt.
  *   Sound_Task()   (every 6 ms) plays the "score": frequency and volume.
  *
  * DDS (direct digital synthesis)
- * A 32 bit phase accumulator is increased by phase_step with every sample, one
+ * A 24 bit phase accumulator is increased by sound_phase_step with every sample, one
  * overflow is one period of the tone:
- *   f = phase_step * 31250 Hz / 2^32        resolution 0.0000073 Hz
+ *   f = sound_phase_step * 31250 Hz / 2^24        resolution 0.0019 Hz
+ * 24 bit need fewer registers than 32, which the interrupt would have to save.
  * The upper 11 bits of the phase address the sine table with 2048 entries.
+ * At full volume the PWM goes from 3 to 252 (sound_isr.h), so the sine does not
+ * clip. The centre is 127 at every volume and in the pauses. At the start and the
+ * end it moves slowly between 0 and 127, see Sound_Stop().
  */
 
 #include <avr/io.h>
@@ -19,15 +24,17 @@
 #include <stdint.h>
 #include "board.h"
 #include "sound.h"
+#include "sound_isr.h"
 
-/* phase step per sample for a frequency in Hz */
-#define HZ(f)           ((uint32_t)((f) * 4294967296ULL / 31250UL))
+/* phase step per sample for a frequency in Hz, rounded */
+#define HZ(f)           ((__uint24)(((f) * 16777216ULL + 15625) / 31250))
 
-/* one period of a sine, 1 ... 255 around 128, in flash (2 KB). The compiler
-   calculates the values, no math library is linked */
-#define SINE_LENGTH     2048
-#define SINE(i)         ((uint8_t)(128.5 + 127.0 * \
-                         __builtin_sin((i) * (6.283185307179586 / SINE_LENGTH))))
+/* one period of a sine, 3 ... 252 minus the centre 127, in flash (2 KB). The
+   compiler calculates the values (+ 0.5: rounded), no math library is linked */
+#define SINE(i)         ((int8_t)((int)((SINE_MAX + SINE_MIN) / 2.0 + 0.5 + \
+                         (SINE_MAX - SINE_MIN) / 2.0 * \
+                         __builtin_sin((i) * (6.283185307179586 / SINE_LENGTH))) \
+                         - SOUND_CENTRE))
 #define SINE_4(i)       SINE(i), SINE((i) + 1), SINE((i) + 2), SINE((i) + 3)
 #define SINE_16(i)      SINE_4(i), SINE_4((i) + 4), SINE_4((i) + 8), SINE_4((i) + 12)
 #define SINE_64(i)      SINE_16(i), SINE_16((i) + 16), SINE_16((i) + 32), \
@@ -37,22 +44,23 @@
 #define SINE_1024(i)    SINE_256(i), SINE_256((i) + 256), SINE_256((i) + 512), \
                         SINE_256((i) + 768)
 
-static const uint8_t sine_table[SINE_LENGTH] PROGMEM = {
+const int8_t sound_sine[SINE_LENGTH] PROGMEM = {
     SINE_1024(0), SINE_1024(1024)
 };
 
-/* shared with the interrupt */
-static volatile bool playing;
-static volatile bool noise;
-static volatile uint32_t phase_step;    /* stays during a pause, for the release */
-static volatile uint8_t volume;         /* amplitude to reach, 0 = pause */
-static volatile uint8_t envelope;       /* present amplitude, follows volume */
+/* shared with the interrupt, explained in sound_isr.h */
+volatile bool sound_playing;
+volatile bool sound_noise;
+volatile __uint24 sound_phase_step;
+volatile uint8_t sound_volume;
+volatile uint8_t sound_envelope;
+volatile bool sound_bell;
+volatile uint8_t sound_attack = 1;
+volatile uint8_t sound_release = 1;
+volatile uint8_t sound_centre;
+volatile uint8_t sound_centre_goal;
 
-/* shape of the envelope, only changed while nothing plays */
-static volatile bool bell;              /* release falls like a bell */
-static volatile uint8_t attack_samples = 1;     /* samples per step up */
-static volatile uint8_t release_samples = 1;    /* samples per step down */
-
+static bool stopping;                   /* Sound_Stop() was called, dying away */
 static uint8_t current;
 static uint16_t ticks;                  /* time within the pattern */
 static uint8_t gain;                    /* present loudness, 255 = full */
@@ -64,7 +72,7 @@ static uint8_t note;                    /* index in the melody */
 /* Ode to Joy (Beethoven): frequency and length in eighths. The whole theme,
    four phrases A A' B A' of 4 bars each, 31 s */
 typedef struct {
-    uint32_t step;
+    __uint24 step;                      /* must be the first, see task_joy() */
     uint8_t length;
 } note_t;
 
@@ -116,15 +124,15 @@ static uint16_t random16(void)
 
 
 /* level: loudness within the sound, scaled by the volume */
-static void set_tone(uint32_t step, uint8_t level)
+static void set_tone(__uint24 step, uint8_t level)
 {
     level = (uint8_t)(((uint16_t)level * (gain + 1u)) >> 8);
 
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
         if (step != 0) {            /* a pause keeps the tone while it dies */
-            phase_step = step;
+            sound_phase_step = step;
         }
-        volume = level;
+        sound_volume = level;
     }
 }
 
@@ -164,7 +172,8 @@ void Sound_SetVolume(unsigned char steps)
 
 void Sound_Play(unsigned char sound, unsigned char fade, unsigned char steps)
 {
-    playing = false;                    /* the interrupt stays out */
+    sound_playing = false;              /* the interrupt stays out */
+    stopping = false;
     current = sound;
     ticks = 0;
     note = 0;
@@ -172,24 +181,48 @@ void Sound_Play(unsigned char sound, unsigned char fade, unsigned char steps)
     /* fading starts at FADE_START, below it is hardly audible */
     set_position((fade && target > FADE_START) ? FADE_START : target);
     fade_count = 0;
-    noise = (sound == SOUND_WATER);
+    sound_noise = (sound == SOUND_WATER);
     set_tone(0, 0);
-    envelope = 0;                       /* every sound starts softly */
-    bell = (sound == SOUND_JOY);
-    attack_samples = bell ? BELL_ATTACK : 1;
-    release_samples = bell ? BELL_RELEASE : 1;
+    sound_envelope = 0;                 /* every sound starts softly */
+    sound_bell = (sound == SOUND_JOY);
+    sound_attack = (sound == SOUND_JOY) ? BELL_ATTACK : 1;
+    sound_release = (sound == SOUND_JOY) ? BELL_RELEASE : 1;
 
-    OCR0A = 0;
+    sound_centre_goal = SOUND_CENTRE;
+    OCR0A = sound_centre;               /* 0, or 127 if a sound was playing */
     TCCR0A |= _BV(COM0A1);
-    playing = true;
+    sound_playing = true;
 }
 
 
+/* only starts the end, Sound_Task() does the rest within about 25 ms: first the
+   tone dies away, then the centre goes down to 0, then the PWM is switched off */
 void Sound_Stop(void)
 {
-    playing = false;
+    if (!sound_playing) {
+        Sound_Off();
+        return;
+    }
+    stopping = true;
+    sound_bell = false;
+    sound_release = 1;
+    sound_volume = 0;
+}
+
+
+void Sound_Off(void)
+{
+    sound_playing = false;
+    stopping = false;
+    sound_centre = 0;
     TCCR0A &= (uint8_t)~_BV(COM0A1);
     PWM_OUT_PORT &= (uint8_t)~PWM_OUT_MASK;
+}
+
+
+bool Sound_IsActive(void)
+{
+    return sound_playing;
 }
 
 
@@ -208,7 +241,7 @@ static void task_beep(void)
 /* three rising chirps, later two falling ones */
 static void task_birds(void)
 {
-    uint32_t step = 0;
+    __uint24 step = 0;
     uint8_t part = ticks % 18;
 
     if (ticks < 54 && part < 12) {
@@ -237,7 +270,8 @@ static void task_joy(void)
     uint16_t length = pgm_read_byte(&melody[note].length) * EIGHTH;
     bool on = ticks < BELL_STRIKE;      /* then the envelope lets it ring */
 
-    set_tone(on ? pgm_read_dword(&melody[note].step) : 0, on ? 255 : 0);
+    /* reads step and length together, the cast drops the length */
+    set_tone(on ? (__uint24)pgm_read_dword(&melody[note]) : 0, on ? 255 : 0);
 
     if (++ticks >= length) {
         ticks = 0;
@@ -250,7 +284,17 @@ static void task_joy(void)
 
 void Sound_Task(void)
 {
-    if (!playing) {
+    if (!sound_playing) {
+        return;
+    }
+
+    if (stopping) {
+        if (sound_envelope == 0) {
+            sound_centre_goal = 0;
+            if (sound_centre == 0) {
+                Sound_Off();
+            }
+        }
         return;
     }
 
@@ -277,48 +321,4 @@ void Sound_Task(void)
 }
 
 
-/* keep it short: it runs every 256 clock cycles together with the display */
-void Sound_Sample(void)
-{
-    static uint32_t phase;
-    static uint16_t shift = 1;
-    static uint8_t filtered;
-    static uint8_t wait;
-    uint8_t amplitude, goal;
-
-    if (!playing) {
-        return;
-    }
-
-    /* soft attack and release, without clicks */
-    amplitude = envelope;
-    goal = volume;
-    if (amplitude < goal) {
-        if (++wait >= attack_samples) {
-            wait = 0;
-            envelope = ++amplitude;
-        }
-    } else if (amplitude > goal) {
-        if (++wait >= release_samples) {
-            wait = 0;
-            amplitude -= bell ? (uint8_t)(((uint8_t)(amplitude - goal) >> 5) + 1) : 1;
-            envelope = amplitude;
-        }
-    }
-
-    if (noise) {
-        /* linear feedback shift register, then a low pass */
-        shift = (shift >> 1) ^ ((shift & 1) ? 0xB400 : 0);
-        filtered = (uint8_t)((filtered * 3u + (uint8_t)shift) >> 2);
-        OCR0A = (uint8_t)(((uint16_t)filtered * amplitude + 128) >> 8);
-    } else {
-        uint16_t index;
-
-        phase += phase_step;
-        /* upper 11 bit; via the upper word, a 32 bit shift by 21 is slow */
-        index = (uint16_t)(phase >> 16) >> 5;
-        /* rounded: without it the lowest volume steps would be silent */
-        OCR0A = (uint8_t)(((uint16_t)pgm_read_byte(&sine_table[index]) *
-                           amplitude + 128) >> 8);
-    }
-}
+/* Sound_Sample(), the interrupt part: see sound_isr.h */

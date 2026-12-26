@@ -26,14 +26,18 @@ BELL_ATTACK = 2
 BELL_RELEASE = 150
 FADE_STEP = 160
 FADE_START = 10
+SINE_MIN, SINE_MAX = 3, 252     # sound_isr.h
+CENTRE = 127
 
 GAIN = [1, 1, 2, 2, 2, 3, 3, 4, 5, 6, 7, 8, 10, 11, 14, 16,
         19, 23, 27, 32, 38, 45, 54, 64, 76, 90, 108, 128, 152, 181, 215, 255]
 
-SINE = [int(128.5 + 127.0 * math.sin(i * 2 * math.pi / 2048)) for i in range(2048)]
+SINE = [int((SINE_MAX + SINE_MIN) / 2 + 0.5 +
+            (SINE_MAX - SINE_MIN) / 2 * math.sin(i * 2 * math.pi / 2048))
+        for i in range(2048)]
 
-G4, C5, D5, E5, F5, G5 = (f * 2 ** 32 // SAMPLE_RATE
-                          for f in (392, 523, 587, 659, 698, 784))
+G4, C5, D5, E5, F5, G5 = ((f * 2 ** 24 + SAMPLE_RATE // 2) // SAMPLE_RATE
+ for f in (392, 523, 587, 659, 698, 784))
 
 MELODY = [
     (E5, 2), (E5, 2), (F5, 2), (G5, 2), (G5, 2), (F5, 2), (E5, 2), (D5, 2),
@@ -52,7 +56,7 @@ MELODY = [
 
 
 def synthesize(volume, fade, plain, seconds):
-    """Returns the PWM duty (0 ... 255) of every sample."""
+    """Returns the PWM duty (3 ... 252, around 127) of every sample."""
     position = FADE_START if fade and volume > FADE_START else volume
     fade_count = ticks = note = 0
     phase = phase_step = level = envelope = wait = 0
@@ -88,8 +92,8 @@ def synthesize(volume, fade, plain, seconds):
             if wait >= release:
                 wait = 0
                 envelope -= 1 if plain else ((envelope - level) >> 5) + 1
-        phase = (phase + phase_step) & 0xFFFFFFFF
-        output.append((SINE[phase >> 21] * envelope + 128) >> 8)
+        phase = (phase + phase_step) & 0xFFFFFF
+        output.append(CENTRE + (((SINE[phase >> 13] - CENTRE) * envelope + 128) >> 8))
 
     return output
 
@@ -97,7 +101,8 @@ def synthesize(volume, fade, plain, seconds):
 def write_wav(path, duty):
     """16 bit mono; the DC part of the PWM is removed, like by a capacitor."""
     frames = bytearray()
-    last_input = last_output = 0.0
+    last_input = CENTRE         # the clock moves there slowly before it starts
+    last_output = 0.0
     for value in duty:
         last_output = value - last_input + 0.995 * last_output
         last_input = value

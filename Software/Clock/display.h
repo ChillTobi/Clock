@@ -42,9 +42,7 @@ void Display_Init(void);
 /* call it in the main loop */
 void Display_Main(void);
 
-/* one PWM step, only for the Timer0 overflow interrupt.
-   Returns 0 when a new digit slot has started, otherwise 1 */
-uint8_t Display_Multiplexer(void);
+/* Display_Multiplexer(), for the Timer0 interrupt only, is in display_isr.h */
 
 /* 0 ... 9999 on digit 1 (left) to digit 4, larger numbers show "----" */
 void Display_SetNumber(uint16_t number);
