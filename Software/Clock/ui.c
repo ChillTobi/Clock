@@ -1,6 +1,6 @@
 /*
  * ui.c
- * User interface: buttons, views, time setting and AUX LEDs
+ * User interface: buttons, views, time setting and LIGHT (LEDs on PC3)
  *
  * Two entry points, both called by the scheduler every 6.144 ms:
  *   Ui_Buttons()  evaluates the buttons and changes the state
@@ -9,20 +9,25 @@
  *
  * The alarms, their setting and the ringing are in alarm.c.
  *
- * Short presses of SW1 / SW2 act on the release, so that SW1 + SW2 can be
- * held for the time setting without changing the view first.
+ * Short presses act on the release, so that two buttons can be held for a
+ * menu without changing the view or the LIGHT first.
  *
- * In the temperature views SW3 goes back one day (up to 7, then today
- * again). A past day blinks, SW2 switches minimum / maximum / average.
+ * In the temperature views SW3 goes back one day (up to 31, then today
+ * again). SW3 held for 2 s: days -> months -> years -> today. After each step
+ * the date is shown for 1 s, then the value blinks. SW2 switches minimum /
+ * maximum / average.
  *
- * Kept in the battery backed RAM of the RTC: alarms, AUX level and the
+ * Timer mode (SW1 held) has two views with their own buttons, SW2 switches:
+ * counting up (stopwatch.c) and the countdown (countdown.c). There SW3 and
+ * SW4 act at once when pressed, for an exact time.
+ *
+ * Kept in the battery backed RAM of the RTC: alarms, LIGHT level and the
  * minimum / maximum / average temperature of today.
- * Kept in the EEPROM: the same values of the last 7 days, written once at
- * the end of each day.
+ * Kept in the EEPROM: the same values of past days, months and years, written
+ * once at the end of each day (history.c).
  */
 
 #include <avr/io.h>
-#include <avr/eeprom.h>
 #include <avr/pgmspace.h>
 #include <stdbool.h>
 #include <string.h>
@@ -31,40 +36,39 @@
 #include "rtc.h"
 #include "display.h"
 #include "sensors.h"
-#include "sync.h"
-#include "dcf77.h"
 #include "ui.h"
 #include "alarm.h"
+#include "stopwatch.h"
+#include "countdown.h"
 
 /* times in calls of 6.144 ms, more in ui.h */
 #define HOLD_LONG           326         /* 2 s */
 #define BLINK_HALF          41          /* 250 ms on, 250 ms off: 2 Hz */
 #define IDLE_TIMEOUT        1628        /* 10 s without a button */
 
-#define AUX_LEVEL_MAX       31
-#define AUX_LEVEL_DEFAULT   5
+#define LIGHT_LEVEL_MAX     DISPLAY_BRIGHTNESS_MAX      /* 31 */
+#define LIGHT_LEVEL_DEFAULT 5
+#define LIGHT_FADE_TIME     3255u       /* alarm: 20 s up to the maximum */
 
 /* LEDs on the AUX digit, as wired on the LED board (LED_Board.kicad_sch) */
 #define COLON_LEDS          (DISPLAY_SEG_A | DISPLAY_SEG_B)     /* top, bottom */
 #define ALARM1_LED          DISPLAY_SEG_D
 #define ALARM2_LED          DISPLAY_SEG_E
-#define SYNC_LEDS           (DISPLAY_SEG_F | DISPLAY_SEG_G)     /* one word */
+#define MODE_LEDS           (DISPLAY_SEG_F | DISPLAY_SEG_G)     /* one word */
 #define DEGREE_LED          DISPLAY_SEG_C                       /* upper dot */
-#define SYNC_BLINK          81          /* 0.5 s on, 0.5 s off */
+#define MODE_BLINK          81         /* 0.5 s on, 0.5 s off */
 
-/* RTC RAM: 16 ... 30 state, 32 ... 50 alarms (alarm.c) */
+/* RTC RAM: 16 ... 30 state, 32 ... 52 alarms (alarm.c) */
 #define STATE_ADDRESS       16
 #define STATE_MAGIC         0x5D        /* change it with the RAM layout */
 
-/* EEPROM */
-#define HISTORY_MAGIC       0xE6        /* change it with history_t */
-#define HISTORY_DAYS        7
-#define HISTORY_EMPTY       0xFFFFFFFFUL
+#define LABEL_TIME          163         /* 1 s: date after a step in the history */
 
 /* what the display shows; the order is the order of the button presses */
 typedef enum {
     VIEW_TIME, VIEW_DATE, VIEW_YEAR, VIEW_ALARM1, VIEW_ALARM2,     /* SW1 */
-    VIEW_TEMP, VIEW_TEMP_MIN, VIEW_TEMP_MAX, VIEW_TEMP_AVG         /* SW2 */
+    VIEW_TEMP, VIEW_TEMP_MIN, VIEW_TEMP_MAX, VIEW_TEMP_AVG,        /* SW2 */
+    VIEW_TIMER, VIEW_COUNTDOWN      /* timer mode, SW1 held; must be the last */
 } view_t;
 
 /* time setting, in the order of SW2 */
@@ -135,8 +139,12 @@ static rtc_time_t edit;                         /* the time being set */
 static uint8_t blink_count;                     /* calls since the last toggle */
 static bool blink_on;                           /* bright phase */
 
-static uint8_t aux_level = AUX_LEVEL_DEFAULT;   /* kept while off */
-static bool aux_on;
+static uint8_t light_level = LIGHT_LEVEL_DEFAULT;   /* kept while off */
+static bool light_on;
+static uint8_t fade_level;                      /* LIGHT of an alarm, 0 = none */
+static uint8_t fade_max;
+static uint16_t fade_count;                     /* calls since the last step */
+static uint16_t fade_step;                      /* calls per step */
 
 static bool colon;                              /* set by set_points() */
 static bool degree;
@@ -147,20 +155,10 @@ static uint8_t temp_day;                        /* date of min and max */
 static uint8_t temp_month;
 static uint8_t temp_year;                       /* 0 ... 99 */
 
-/* one finished day with its date, in no particular order */
-typedef struct {
-    uint8_t day, month, year;                   /* day 0: unused */
-    uint32_t values;                            /* see pack_today() */
-} record_t;
-
-typedef struct {
-    uint8_t magic;
-    record_t record[HISTORY_DAYS];
-} history_t;
-
-static history_t history;                       /* copy in the SRAM */
-static history_t EEMEM history_eeprom;
-static uint8_t days_back;                       /* shown day, 0 = today */
+/* what the temperature views show: HISTORY_DAY and 0 steps = today, live */
+static history_unit_t history_unit = HISTORY_DAY;
+static uint8_t steps_back;                      /* days, months or years */
+static uint8_t label_count;                     /* > 0: the date is shown */
 
 static int32_t temp_sum;                       /* for the average: one */
 static uint16_t temp_count;                     /* sample per minute */
@@ -168,7 +166,7 @@ static uint8_t temp_minute = 0xFF;              /* minute of the last sample */
 
 /* what is kept in the RTC RAM besides the alarms */
 typedef struct {
-    uint8_t magic, aux_level, day, month, year;
+    uint8_t magic, light_level, day, month, year;
     int16_t temp_min, temp_max;
     int32_t temp_sum;
     uint16_t temp_count;
@@ -177,23 +175,91 @@ typedef struct {
 static state_t stored;                          /* last content of the RAM */
 
 
-/* ---- AUX LEDs: OC0A ---- */
+/* ---- LIGHT: software PWM on PC3, see display.c ---- */
 
-/* brings the PWM output in line with the running alarm, aux_on and aux_level */
-void Ui_AuxApply(void)
+/* an alarm starts, also after a snooze: from the present level (or 1) up to max
+   within LIGHT_FADE_TIME */
+void Ui_LightFade(uint8_t max)
 {
-    if (Alarm_IsRinging()) {
-        return;                                 /* the sound has the output */
+    if (fade_level == 0) {
+        fade_level = light_on ? light_level : 1;
+        fade_max = max;
+        if (fade_level > max) {
+            fade_level = max;
+        }
+    } else if (max > fade_max) {                /* two alarms: the brighter one */
+        fade_max = max;
     }
-    if (Alarm_IsOut1On()) {                     /* OUT1 of an alarm: full on */
-        OCR0A = 255;
-        TCCR0A |= _BV(COM0A1);
-    } else if (aux_on) {
-        OCR0A = (uint8_t)((aux_level * 255u) / AUX_LEVEL_MAX);
-        TCCR0A |= _BV(COM0A1);
-    } else {
-        TCCR0A &= (uint8_t)~_BV(COM0A1);        /* a duty of 0 would still glow */
-        PWM_OUT_PORT &= (uint8_t)~PWM_OUT_MASK;
+    fade_count = 0;
+    fade_step = LIGHT_FADE_TIME;
+    if (fade_max > fade_level) {
+        fade_step /= (uint8_t)(fade_max - fade_level);
+    }
+}
+
+
+/* the light of an alarm becomes the normal LIGHT, at the level it has reached */
+static void light_take_over(void)
+{
+    if (fade_level != 0) {
+        if (!light_on || fade_level > light_level) {
+            light_level = fade_level;
+        }
+        light_on = true;
+        fade_level = 0;
+    }
+}
+
+
+/* every 6.144 ms: fades and sets the output. alarm: result of Alarm_Task() */
+static void light_update(uint8_t alarm)
+{
+    uint8_t level;
+    uint8_t preview = Alarm_LightPreview();
+
+    if (fade_level != 0) {
+        if (alarm & ALARM_SNOOZED) {            /* dark until it rings again */
+            fade_level = 0;
+            light_on = false;
+        } else if (!Alarm_IsRinging() && !Alarm_IsOut1On()) {
+            if (alarm & ALARM_SILENCED) {
+                light_take_over();
+            } else {
+                fade_level = 0;                 /* nobody there: off again */
+            }
+        } else if (++fade_count >= fade_step) {
+            fade_count = 0;
+            if (fade_level < fade_max) {
+                fade_level++;
+            }
+        }
+    }
+
+    level = light_on ? light_level : 0;
+    if (preview != ALARM_NO_LIGHT_PREVIEW) {
+        level = preview;
+    } else if (fade_level > level) {
+        level = fade_level;
+    }
+    Display_SetLight(level);
+}
+
+
+/* SW3: on at the last level, when it is on: one step brighter.
+   SW4: one step darker, down to 1. Other buttons and combinations: nothing */
+static void light_press(uint8_t button)
+{
+    if (button == SENSORS_SW3 || button == SENSORS_SW4) {
+        light_take_over();                      /* while OUT1 is on */
+    }
+    if (button == SENSORS_SW3) {
+        if (!light_on) {
+            light_on = true;
+        } else if (light_level < LIGHT_LEVEL_MAX) {
+            light_level++;
+        }
+    } else if (button == SENSORS_SW4 && light_on && light_level > 1) {
+        light_level--;
     }
 }
 
@@ -211,8 +277,8 @@ static void state_load(void)
     }
     stored = state;
 
-    if (state.aux_level >= 1 && state.aux_level <= AUX_LEVEL_MAX) {
-        aux_level = state.aux_level;
+    if (state.light_level >= 1 && state.light_level <= LIGHT_LEVEL_MAX) {
+        light_level = state.light_level;
     }
     temp_day = state.day;
     temp_month = state.month;
@@ -228,7 +294,7 @@ static void state_load(void)
 static void state_save(void)
 {
     const state_t state = {
-        STATE_MAGIC, aux_level, temp_day, temp_month, temp_year,
+        STATE_MAGIC, light_level, temp_day, temp_month, temp_year,
         temp_min, temp_max, temp_sum, temp_count
     };
 
@@ -239,17 +305,70 @@ static void state_save(void)
 }
 
 
-/* ---- history in the EEPROM ---- */
+/* ---- history: what is shown ---- */
 
-/* at startup; an erased or unused EEPROM gives an empty history */
-static void history_load(void)
+/* false: today */
+static bool in_history(void)
 {
-    eeprom_read_block(&history, &history_eeprom, sizeof(history));
+    return history_unit != HISTORY_DAY || steps_back != 0;
+}
 
-    if (history.magic != HISTORY_MAGIC) {
-        memset(&history, 0, sizeof(history));   /* all records unused */
-        history.magic = HISTORY_MAGIC;
+
+static void history_leave(void)
+{
+    history_unit = HISTORY_DAY;
+    steps_back = 0;
+    label_count = 0;
+}
+
+
+/* after a step: first the date, then the values */
+static void history_show(void)
+{
+    label_count = in_history() ? LABEL_TIME : 0;
+    if (label_count != 0 && view == VIEW_TEMP) {
+        view = VIEW_TEMP_MIN;           /* there is no "present temperature" */
     }
+    Ui_ShowSetting();
+}
+
+
+/* SW3: one step back, after the oldest one from the beginning. The first
+   month and year are the present ones, the first day is today */
+static void history_step(void)
+{
+    uint8_t last = (history_unit == HISTORY_DAY) ? HISTORY_DAYS
+                 : (history_unit == HISTORY_MONTH) ? HISTORY_MONTHS - 1
+                                                   : HISTORY_YEARS - 1;
+
+    steps_back = (steps_back < last) ? steps_back + 1 : 0;
+    history_show();
+}
+
+
+/* SW3 held: days -> months -> years -> today */
+static void history_next_unit(void)
+{
+    history_unit = (history_unit == HISTORY_YEAR) ? HISTORY_DAY
+                                                  : (history_unit_t)(history_unit + 1);
+    steps_back = 0;
+    history_show();
+}
+
+
+/* date and values of what is shown. false: no values; day, month and year are
+   all 0 if today's date is not known either */
+static bool history_shown(history_entry_t *entry)
+{
+    entry->day = temp_day;
+    entry->month = temp_month;
+    entry->year = temp_year;
+    if (temp_day == 0) {
+        entry->month = 0;
+        entry->year = 0;
+        return false;
+    }
+    return History_Read(history_unit, steps_back, entry);
 }
 
 
@@ -367,6 +486,23 @@ static uint8_t thermal_limit(void)
 }
 
 
+/* true: the power mode wants the display off now */
+static bool display_off(void)
+{
+    bool night = clock_hour >= NIGHT_START || clock_hour < NIGHT_END;
+
+#if BATTERY_MODE_ENABLE
+    /* overrides the power mode, the stored setting stays as it is */
+    if (Sensors_IsBatteryPowered()) {
+        return quiet >= WAKE_TIME_BATTERY;
+    }
+#endif
+    return quiet >= WAKE_TIME &&
+           (power_mode == MODE_POWER_SAVE ||
+            (power_mode == MODE_NIGHT_OFF && night));
+}
+
+
 /* switches the display off or to its brightness: a manual value is used as it
    is, "Auto" follows the light sensor. While the brightness is being set the
    display shows the new choice */
@@ -376,20 +512,13 @@ static void apply_brightness(void)
     uint8_t automatic = dim(DISPLAY_BRIGHTNESS_MAX);    /* keeps following */
     uint8_t chosen = bright_edit ? bright_new : brightness;
     uint8_t level = (chosen == BRIGHTNESS_AUTO) ? automatic : chosen;
-    bool night = clock_hour >= NIGHT_START || clock_hour < NIGHT_END;
     uint8_t limit = thermal_limit();
 
-    dark = quiet >= WAKE_TIME &&
-           (power_mode == MODE_POWER_SAVE ||
-            (power_mode == MODE_NIGHT_OFF && night));
+    dark = display_off();
 
 #if BATTERY_MODE_ENABLE
-    /* overrides the power mode, the stored setting stays as it is */
-    if (Sensors_IsBatteryPowered()) {
-        dark = quiet >= WAKE_TIME_BATTERY;
-        if (chosen == BRIGHTNESS_AUTO) {
-            level = DISPLAY_BRIGHTNESS_MAX; /* no light measurement */
-        }
+    if (Sensors_IsBatteryPowered() && chosen == BRIGHTNESS_AUTO) {
+        level = DISPLAY_BRIGHTNESS_MAX;     /* no light measurement */
     }
 #endif
 
@@ -409,14 +538,19 @@ static void apply_brightness(void)
 /* the AUX digit:
    colon   follows set_points(), also the degree sign
    alarms  on if the alarm has at least one weekday. While setting they
-           follow the values which are not saved yet
-   sync    DCF77 signal: blinks until the time was received, then stays on */
+           follow the values which are not saved yet. Alarm 1 also stands
+           for the countdown: on while it is shown, blinks while it runs
+   mode    on in the timer mode, blinks in other views while the timer runs */
 static void show_aux_leds(void)
 {
     static uint8_t blink;
     uint8_t leds = 0;
+    bool alarm1 = Alarm_HasDays(0) || view == VIEW_COUNTDOWN;
 
-    if (Alarm_HasDays(0)) {
+    if (Countdown_IsRunning() || Alarm_IsTimerRinging()) {
+        alarm1 = blink < MODE_BLINK;            /* 1 Hz */
+    }
+    if (alarm1) {
         leds |= ALARM1_LED;
     }
     if (Alarm_HasDays(1)) {
@@ -428,12 +562,11 @@ static void show_aux_leds(void)
     if (degree) {
         leds |= DEGREE_LED;
     }
-    if (++blink >= 2 * SYNC_BLINK) {
+    if (++blink >= 2 * MODE_BLINK) {
         blink = 0;
     }
-    if (Sync_GetSource() == SYNC_DCF77 &&
-        (Dcf77_IsReceived() || blink < SYNC_BLINK)) {
-        leds |= SYNC_LEDS;
+    if (view >= VIEW_TIMER || (Stopwatch_IsRunning() && blink < MODE_BLINK)) {
+        leds |= MODE_LEDS;
     }
     Display_SetSegments(DISPLAY_DIGIT_AUX, leds);
 }
@@ -475,33 +608,43 @@ bool Ui_IsSetting(void)
 }
 
 
+/* only power save and battery mode save power. "Night off" just keeps the room
+   dark, the controller stays awake (also for DCF77) */
+static bool sleep_allowed(void)
+{
 #if BATTERY_MODE_ENABLE
+    if (Sensors_IsBatteryPowered()) {
+        return true;
+    }
+#endif
+    return power_mode == MODE_POWER_SAVE;
+}
 
-/* not while a button is pressed: it has not been handled yet after a wake up */
+
+/* not while a button is pressed: it has not been handled yet after a wake up.
+   Not while the LIGHT is on or the timer runs: PWM and Timer1 would stop */
 bool Ui_CanSleep(void)
 {
-    return Sensors_IsBatteryPowered() && dark && quiet >= WAKE_TIME_BATTERY &&
-           !aux_on && !Alarm_IsActive() &&
+    return sleep_allowed() && dark && !light_on && !Alarm_IsActive() &&
+           !Stopwatch_IsRunning() && !Countdown_IsRunning() &&
            Sensors_GetButtons() == SENSORS_NO_BUTTON;
 }
 
 
-/* "dark" stays set, so the press which woke does nothing else */
+/* after a button press "dark" stays set, so this press does nothing else */
 void Ui_Wake(void)
 {
     redraw = true;
 }
-#endif
 
 
-/* prepares the AUX PWM, starts a stopped RTC and restores the stored data */
+/* prepares the PWM for the sound, starts a stopped RTC and restores the stored data */
 void Ui_Init(void)
 {
     uint8_t seconds;
 
     /* fast PWM, OC0A off; the overflow stays at 31.25 kHz */
     TCCR0A = _BV(WGM01) | _BV(WGM00);
-    Ui_AuxApply();
 
     /* a stopped clock is started with a default time */
     /* not rtc_lost_power(): it also says so if the RTC does not answer, then a
@@ -513,7 +656,6 @@ void Ui_Init(void)
 
     Alarm_Init();
     state_load();
-    history_load();
     power_load();
 
     /* after a power on the SRAM is new: the hour for "night off" at once.
@@ -559,7 +701,7 @@ static void setting_start(void)
         edit = start;
     }
     setting = true;
-    days_back = 0;
+    history_leave();
     field = FIELD_MIN;
     Ui_ShowSetting();
 }
@@ -645,6 +787,39 @@ static void setting_buttons(uint8_t buttons, uint8_t pressed)
 }
 
 
+/* set time of the countdown: SW3 up, SW4 down. Held: every 100 ms, first in
+   steps of 1 s, after 2 s 10 s and after 4 s 1 min */
+static void countdown_buttons(uint8_t buttons, uint8_t pressed)
+{
+    static uint8_t hold;
+    static uint8_t repeats;
+    uint8_t step;
+
+    if (Countdown_IsRunning() ||
+        (buttons != SENSORS_SW3 && buttons != SENSORS_SW4)) {
+        hold = 0;
+        repeats = 0;
+        return;
+    }
+
+    if (pressed) {
+        hold = 0;
+        repeats = 0;
+    } else if (++hold >= HOLD_DELAY) {
+        hold = HOLD_DELAY - HOLD_STEP;
+        if (repeats < 40) {
+            repeats++;
+        }
+    } else {
+        return;
+    }
+
+    step = (repeats >= 40) ? 60 : (repeats >= 20) ? 10 : 1;
+    Countdown_Change((buttons == SENSORS_SW3) ? 1 : -1, step);
+    Ui_ShowSetting();
+}
+
+
 /* a short press of one button, at the release */
 static void short_press(uint8_t button)
 {
@@ -678,78 +853,33 @@ static void short_press(uint8_t button)
             field = (field_t)((field + 1) % FIELD_COUNT);
             Ui_ShowSetting();
         }
+    } else if (view >= VIEW_TIMER) {
+        /* SW3 and SW4 act at the press, SW1 only when held. No counting up
+           while the countdown is running */
+        if (button == SENSORS_SW2 && !Countdown_IsRunning()) {
+            view = (view == VIEW_TIMER) ? VIEW_COUNTDOWN : VIEW_TIMER;
+            Ui_ShowSetting();
+        }
     } else if (button == SENSORS_SW1) {
         view = (view < VIEW_ALARM2) ? (view_t)(view + 1) : VIEW_TIME;
-        days_back = 0;
+        history_leave();
         redraw = true;
     } else if (button == SENSORS_SW2) {
         if (view < VIEW_TEMP) {
             view = VIEW_TEMP;
-            days_back = 0;
+            history_leave();
         } else if (view < VIEW_TEMP_AVG) {
             view = (view_t)(view + 1);
         } else {
-            /* a past day has no "present temperature" */
-            view = days_back ? VIEW_TEMP_MIN : VIEW_TEMP;
+            /* the history has no "present temperature" */
+            view = in_history() ? VIEW_TEMP_MIN : VIEW_TEMP;
         }
+        label_count = 0;                    /* the value at once */
         Ui_ShowSetting();                   /* starts in the bright phase */
     } else if (button == SENSORS_SW3 && view >= VIEW_TEMP) {
-        days_back = (days_back < HISTORY_DAYS) ? days_back + 1 : 0;
-        if (days_back && view == VIEW_TEMP) {
-            view = VIEW_TEMP_MIN;
-        }
-        Ui_ShowSetting();
-    }
-}
-
-
-/* SW3: on, held: brighter. SW4 held: darker. Both: off.
-   pressed: the buttons that are new in this call */
-static void aux_buttons(uint8_t buttons, uint8_t pressed)
-{
-    static uint8_t hold;
-    static bool locked;         /* after SW3 + SW4: wait until both are released */
-    const uint8_t both = SENSORS_SW3 | SENSORS_SW4;
-
-    if ((buttons & both) == 0) {
-        locked = false;
-        hold = 0;
-        return;
-    }
-
-    if ((buttons & both) == both) {
-        locked = true;
-        aux_on = false;
-        Ui_AuxApply();
-        return;
-    }
-
-    if (locked) {
-        return;
-    }
-
-    if (buttons & SENSORS_SW3) {
-        if (pressed & SENSORS_SW3) {
-            hold = 0;
-            aux_on = true;
-            Ui_AuxApply();
-        } else if (++hold >= HOLD_DELAY) {
-            hold = HOLD_DELAY - HOLD_STEP;
-            if (aux_level < AUX_LEVEL_MAX) {
-                aux_level++;
-                Ui_AuxApply();
-            }
-        }
-    } else {                    /* SW4 */
-        if (pressed & SENSORS_SW4) {
-            hold = 0;           /* first step after 100 ms: time to add SW3 */
-        } else if (++hold >= HOLD_STEP) {
-            hold = 0;
-            if (aux_on && aux_level > 1) {
-                aux_level--;
-                Ui_AuxApply();
-            }
-        }
+        history_step();
+    } else {
+        light_press(button);
     }
 }
 
@@ -762,22 +892,28 @@ static void close_menus(void)
     power_menu = POWER_CLOSED;
     bright_edit = false;
     view = VIEW_TIME;
-    days_back = 0;
+    history_leave();
     redraw = true;
 }
 
 
 /*
  * Turns the debounced button state into actions:
- *   10 s nothing pressed   back to the time, setting discarded
- *   2 s SW1 + SW2          start the time setting
+ *   10 s nothing pressed   back to the time, setting discarded (not in the
+ *                          timer mode)
+ *   2 s SW1                timer mode on / off
+ *   2 s SW1 + SW2         start the time setting
  *   2 s SW1 + SW3          start the alarm setting
+ *   2 s SW3 + SW4          open the LED alarm menu
  *   2 s SW1 while setting  apply
- *   all released           short press of SW1 or SW2, if no other button
- *                          was involved and no long press was executed
- *                          (SW3 too, in the temperature views)
+ *   2 s SW3                temperature views: days -> months -> years -> today
+ *   2 s SW4               LIGHT off, the level is kept
+ *   all released           short press, if no other button was involved and
+ *                          no long press was executed
  * SW2 / SW3 change the value while setting. Otherwise SW3 / SW4 control the
- * AUX LEDs; in the temperature views SW3 alone goes back in the history.
+ * LIGHT; in the temperature views SW3 goes back in the history. Timer mode:
+ * SW3 start / stop, SW4 reset, SW1 held: leave; the menus can't be opened there.
+ * SW2: countdown, there SW3 / SW4 set the time, SW2 held: enable / disable.
  */
 void Ui_Buttons(void)
 {
@@ -786,10 +922,8 @@ void Ui_Buttons(void)
     static bool consumed;           /* a long press was executed */
     static uint16_t held;           /* time without a change */
     static uint16_t idle;           /* time without a button */
-    static bool aux_on_before;      /* AUX before the buttons were pressed */
-    static uint8_t aux_level_before;
     static bool woke;               /* this press has woken the display */
-    static bool silenced;           /* this press has stopped an alarm sound */
+    static bool timer_rang;         /* the countdown was ringing before */
     uint8_t buttons = Sensors_GetButtons();
     uint8_t pressed = buttons & (uint8_t)~previous;
     uint8_t alarm;
@@ -802,7 +936,8 @@ void Ui_Buttons(void)
     previous = buttons;
     seen |= buttons;
 
-    /* a press on a dark display only wakes it: no short press action */
+    /* a press on a dark display only wakes it: no short press action except
+       the LIGHT */
     if (buttons != SENSORS_NO_BUTTON) {
         if (dark) {
             woke = true;
@@ -814,36 +949,64 @@ void Ui_Buttons(void)
 
     alarm = Alarm_Task(buttons, pressed);
     if (alarm & ALARM_SILENCED) {   /* this press does nothing else */
-        silenced = true;
         consumed = true;
     }
     if (alarm & ALARM_STARTED) {    /* unsaved settings are lost */
         close_menus();
         quiet = 0;
     }
-    if (Alarm_IsRinging()) {
+    Stopwatch_Task();
+    Countdown_Task();
+    if (timer_rang && !Alarm_IsTimerRinging() && view == VIEW_COUNTDOWN) {
+        close_menus();              /* stopped: back to the time */
+    }
+    /* at 0: rings at once, or after an alarm which is ringing now */
+    if (!Alarm_IsRinging() && Countdown_TakeExpired()) {
+        close_menus();
+        Alarm_UpdatePreview();      /* ends a preview of the alarm setting */
+        view = VIEW_COUNTDOWN;
+        consumed = buttons != SENSORS_NO_BUTTON;    /* held by chance */
+        Ui_ShowSetting();
+        Alarm_RingTimer();
+    }
+    timer_rang = Alarm_IsTimerRinging();
+
+    if (Alarm_IsRinging() || (view == VIEW_TIMER && Stopwatch_IsRunning())) {
         quiet = 0;                  /* the display stays on */
     }
 
     /* timeout: back to the time, a time setting is discarded */
-    if (buttons != SENSORS_NO_BUTTON) {
+    if (buttons != SENSORS_NO_BUTTON || view == VIEW_TIMER || timer_rang) {
         idle = 0;
     } else if (idle < IDLE_TIMEOUT && ++idle == IDLE_TIMEOUT) {
         close_menus();
     }
 
     if (held == HOLD_LONG && !consumed) {
-        bool idle_mode = !setting && !Alarm_IsSetting() && power_menu == POWER_CLOSED;
+        bool idle_mode = !setting && !Alarm_IsSetting() &&
+                         power_menu == POWER_CLOSED && view < VIEW_TIMER;
 
-        if (idle_mode && buttons == (SENSORS_SW1 | SENSORS_SW4)) {
+        if (idle_mode && buttons == SENSORS_SW1) {
             consumed = true;
-            /* SW4 pressed a moment before SW1 has dimmed the LEDs */
-            aux_on = aux_on_before;
-            aux_level = aux_level_before;
-            Ui_AuxApply();
+            view = Countdown_IsRunning() ? VIEW_COUNTDOWN : VIEW_TIMER;
+            history_leave();
+            Ui_ShowSetting();
+        } else if (view == VIEW_COUNTDOWN && buttons == SENSORS_SW2) {
+            consumed = true;                /* enable / disable */
+            Countdown_Toggle();
+            if (Countdown_IsRunning() && Stopwatch_IsRunning()) {
+                Stopwatch_Toggle();         /* only one of them runs */
+            }
+            Ui_ShowSetting();
+        } else if (view >= VIEW_TIMER && buttons == SENSORS_SW1) {
+            consumed = true;                /* leave, the timer goes on */
+            view = VIEW_TIME;
+            redraw = true;
+        } else if (idle_mode && buttons == (SENSORS_SW1 | SENSORS_SW4)) {
+            consumed = true;
             power_menu = POWER_ITEM_ON;
             bright_edit = false;
-            days_back = 0;
+            history_leave();
             redraw = true;
         } else if (bright_edit && buttons == SENSORS_SW1) {
             consumed = true;
@@ -858,12 +1021,19 @@ void Ui_Buttons(void)
             setting_start();
         } else if (idle_mode && buttons == (SENSORS_SW1 | SENSORS_SW3)) {
             consumed = true;
-            /* SW3 pressed a moment before SW1 has switched the LEDs */
-            aux_on = aux_on_before;
-            aux_level = aux_level_before;
-            Ui_AuxApply();
-            days_back = 0;
+            history_leave();
             Alarm_StartSetting();
+        } else if (idle_mode && buttons == (SENSORS_SW3 | SENSORS_SW4)) {
+            consumed = true;
+            history_leave();
+            Alarm_StartLightMenu();
+        } else if (idle_mode && buttons == SENSORS_SW3 && view >= VIEW_TEMP) {
+            consumed = true;
+            history_next_unit();
+        } else if (idle_mode && buttons == SENSORS_SW4) {
+            consumed = true;                /* no step darker at the release */
+            light_on = false;
+            fade_level = 0;
         } else if (Alarm_LongPress(buttons)) {
             consumed = true;
             if (!Alarm_IsSetting()) {       /* both saved */
@@ -877,15 +1047,18 @@ void Ui_Buttons(void)
     }
 
     if (buttons == SENSORS_NO_BUTTON) {
-        if (!consumed && !woke) {
-            short_press(seen);      /* ignores combinations */
+        if (!consumed) {            /* both ignore combinations */
+            if (woke) {
+                if (view < VIEW_TIMER) {
+                    light_press(seen);
+                }
+            } else {
+                short_press(seen);
+            }
         }
         seen = 0;
         consumed = false;
         woke = false;
-        silenced = false;
-        aux_on_before = aux_on;
-        aux_level_before = aux_level;
     }
 
     if (power_menu != POWER_CLOSED) {
@@ -900,13 +1073,23 @@ void Ui_Buttons(void)
         if (!consumed) {            /* not: still held from the entry */
             Alarm_Buttons(buttons, pressed);
         }
-    } else if (!silenced && (buttons & (SENSORS_SW1 | SENSORS_SW2)) == 0 &&
-               (view < VIEW_TEMP || buttons != SENSORS_SW3)) {
-        aux_buttons(buttons, pressed);
+    } else if (view == VIEW_TIMER && !consumed && !woke) {
+        if (pressed == SENSORS_SW3) {       /* at the press, not the release */
+            Stopwatch_Toggle();
+        } else if (pressed == SENSORS_SW4) {
+            Stopwatch_Reset();
+        }
+    } else if (view == VIEW_COUNTDOWN && !consumed && !woke) {
+        countdown_buttons(buttons, pressed);
     }
 
     Alarm_UpdatePreview();
     apply_brightness();
+    if (dark && sleep_allowed()) {  /* power save: the LIGHT goes out too, but
+                                       not the light of a running alarm */
+        light_on = false;
+    }
+    light_update(alarm);
     show_aux_leds();
 }
 
@@ -972,129 +1155,18 @@ static int16_t average(void)
 }
 
 
-/* days since 01.01.2000, year: 0 ... 99 */
-static uint16_t day_number(uint8_t year, uint8_t month, uint8_t day)
+/* minimum, maximum or average of today or of the shown part of the history */
+static int16_t shown_value(view_t which)
 {
-    static const uint16_t before[12] =
-        { 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334 };
-    uint16_t number = year * 365u + (year + 3) / 4 + before[month - 1] + day - 1;
+    history_entry_t entry;
 
-    if (month > 2 && (year % 4) == 0) {
-        number++;
-    }
-    return number;
-}
-
-
-/* today's values in 32 bit: bit 0-10 minimum + 40.0 °C, bit 11-20 maximum
-   - minimum, bit 21-30 average - minimum (all in 0.1 °C) */
-static uint32_t pack_today(void)
-{
-    int16_t mean = average();
-    uint16_t span, above;
-
-    if (temp_min == SENSORS_TEMP_ERROR) {
-        return HISTORY_EMPTY;
-    }
-    if (mean == SENSORS_TEMP_ERROR) {
-        mean = temp_min;
-    }
-    span = temp_max - temp_min;
-    above = mean - temp_min;
-    if (span > 1023) {
-        span = 1023;
-    }
-    if (above > 1023) {
-        above = 1023;
-    }
-    return (uint32_t)(temp_min + 400) | ((uint32_t)span << 11) |
-           ((uint32_t)above << 21);
-}
-
-
-/* values of the given date; records with other dates are neglected */
-static uint32_t history_find(uint16_t date)
-{
-    uint8_t i;
-
-    for (i = 0; i < HISTORY_DAYS; i++) {
-        const record_t *r = &history.record[i];
-
-        if (r->day != 0 && day_number(r->year, r->month, r->day) == date) {
-            return r->values;
-        }
-    }
-    return HISTORY_EMPTY;
-}
-
-
-/* minimum, maximum or average of the shown day */
-static int16_t day_value(view_t which)
-{
-    uint32_t packed;
-    int16_t value;
-
-    if (days_back == 0) {
-        if (which == VIEW_TEMP_MIN) {
-            return temp_min;
-        }
-        return (which == VIEW_TEMP_MAX) ? temp_max : average();
-    }
-
-    packed = HISTORY_EMPTY;
-    if (temp_day != 0) {
-        uint16_t today = day_number(temp_year, temp_month, temp_day);
-
-        if (today >= days_back) {
-            packed = history_find(today - days_back);
-        }
-    }
-    if (packed == HISTORY_EMPTY) {
+    if (!(in_history() ? history_shown(&entry) : Ui_GetToday(&entry))) {
         return SENSORS_TEMP_ERROR;              /* shows "----" */
     }
-    value = (int16_t)(packed & 0x7FF) - 400;
-    if (which == VIEW_TEMP_MAX) {
-        value += (packed >> 11) & 0x3FF;
-    } else if (which == VIEW_TEMP_AVG) {
-        value += (packed >> 21) & 0x3FF;
+    if (which == VIEW_TEMP_MIN) {
+        return entry.min;
     }
-    return value;
-}
-
-
-/* stores the finished day (temp_day ...) with its date in the EEPROM. It
-   replaces the record of the same date, or else an unused or outdated one
-   (not within the 7 days which end with this date). Writing takes some
-   10 ms, the display keeps running */
-static void history_add_today(void)
-{
-    uint16_t date = day_number(temp_year, temp_month, temp_day);
-    uint8_t slot = HISTORY_DAYS;                /* none found yet */
-    uint8_t i;
-
-    for (i = 0; i < HISTORY_DAYS; i++) {
-        const record_t *r = &history.record[i];
-        uint16_t other = (r->day != 0) ? day_number(r->year, r->month, r->day) : 0;
-
-        if (r->day != 0 && other == date) {
-            slot = i;
-            break;
-        }
-        if (slot == HISTORY_DAYS &&
-            (r->day == 0 || other > date || date - other >= HISTORY_DAYS)) {
-            slot = i;
-        }
-    }
-    if (slot == HISTORY_DAYS) {
-        return;                                 /* can't happen */
-    }
-
-    history.record[slot].day = temp_day;
-    history.record[slot].month = temp_month;
-    history.record[slot].year = temp_year;
-    history.record[slot].values = pack_today();
-
-    eeprom_update_block(&history, &history_eeprom, sizeof(history));
+    return (which == VIEW_TEMP_MAX) ? entry.max : entry.average;
 }
 
 
@@ -1102,6 +1174,7 @@ static void history_add_today(void)
 static void check_new_day(const rtc_time_t *now)
 {
     uint8_t year = (uint8_t)(now->year - 2000);
+    history_entry_t old;
 
     if (now->day == temp_day && now->month == temp_month && year == temp_year) {
         return;
@@ -1109,10 +1182,13 @@ static void check_new_day(const rtc_time_t *now)
 
     /* not: nothing stored yet, the clock was not set (year 2000), a date set
        backwards, or no temperature */
-    if (temp_day != 0 && temp_year != 0 && temp_min != SENSORS_TEMP_ERROR &&
-        day_number(year, now->month, now->day) >
-        day_number(temp_year, temp_month, temp_day)) {
-        history_add_today();
+    if (temp_year != 0 && Ui_GetToday(&old) &&
+        History_DayNumber(year, now->month, now->day) >
+        History_DayNumber(temp_year, temp_month, temp_day)) {
+        if (old.average == SENSORS_TEMP_ERROR) {
+            old.average = old.min;              /* no sample for the average */
+        }
+        History_AddDay(&old);
     }
 
     temp_day = now->day;
@@ -1123,6 +1199,80 @@ static void check_new_day(const rtc_time_t *now)
     temp_sum = 0;
     temp_count = 0;
     temp_minute = 0xFF;
+}
+
+
+void Ui_RecordTemperature(const rtc_time_t *now)
+{
+    int16_t temperature = Sensors_GetTemperature();
+
+    if (now->min == temp_minute) {
+        return;
+    }
+    check_new_day(now);
+    update_average(temperature, now->min);
+    update_min_max(temperature);
+    state_save();
+}
+
+
+bool Ui_GetToday(history_entry_t *result)
+{
+    if (temp_day == 0 || temp_min == SENSORS_TEMP_ERROR) {
+        return false;
+    }
+    result->day = temp_day;
+    result->month = temp_month;
+    result->year = temp_year;
+    result->min = temp_min;
+    result->max = temp_max;
+    result->average = average();
+    return true;
+}
+
+
+/* the days begin with yesterday, months and years with the present one */
+bool Ui_GetHistory(uint8_t n, history_entry_t *result)
+{
+    if (temp_day == 0) {
+        return false;                   /* today's date is not known */
+    }
+    result->day = temp_day;
+    result->month = temp_month;
+    result->year = temp_year;
+
+    if (n < HISTORY_DAYS) {
+        return History_Read(HISTORY_DAY, n + 1, result);
+    }
+    n -= HISTORY_DAYS;
+    if (n < HISTORY_MONTHS) {
+        return History_Read(HISTORY_MONTH, n, result);
+    }
+    n -= HISTORY_MONTHS;
+    return n < HISTORY_YEARS && History_Read(HISTORY_YEAR, n, result);
+}
+
+
+/* asked after each wake up: must the clock stay awake (no battery any more)?
+   Once a minute it also takes the temperature sample, so the history has no
+   gaps while the clock sleeps */
+bool Ui_SleepCheck(void)
+{
+    rtc_time_t now;
+
+    if (rtc_get(&now) == 0 && now.month >= 1 && now.month <= 12) {
+        clock_hour = now.hour;
+        if (now.min != temp_minute) {
+            int16_t temperature = Sensors_MeasureTemperature();
+
+            check_new_day(&now);
+            update_average(temperature, now.min);
+            update_min_max(temperature);
+            state_save();
+        }
+    }
+    dark = display_off();           /* else it would fall asleep again at once */
+    return !dark || !sleep_allowed();
 }
 
 
@@ -1217,6 +1367,52 @@ static uint8_t show_temperature(int16_t tenths)
 }
 
 
+/* both views of the timer mode; returns the points for set_points().
+   Countdown: blinks while the time is being set (2 Hz) and at the end (1 Hz) */
+static uint8_t draw_timer(void)
+{
+    uint8_t i;
+
+    if (view == VIEW_TIMER) {
+        return Stopwatch_Draw();
+    }
+    if (!blink_on && !Countdown_IsRunning()) {
+        for (i = DISPLAY_DIGIT_1; i <= DISPLAY_DIGIT_4; i++) {
+            Display_SetSegments(i, 0);
+        }
+        return Alarm_IsTimerRinging() ? 0 : POINT_COLON;
+    }
+    if (Alarm_IsTimerRinging()) {
+        Ui_ShowPair(DISPLAY_DIGIT_1, 0);
+        Ui_ShowPair(DISPLAY_DIGIT_3, 0);
+        return POINT_COLON;
+    }
+    return Countdown_Draw();
+}
+
+
+/* a day as DD.MM, a month as MM.YY, a year as 2026; returns the points */
+static uint8_t draw_history_date(const history_entry_t *entry)
+{
+    if (temp_day == 0) {
+        show_dashes();                  /* today's date is not known */
+        return 0;
+    }
+    if (entry->day != 0) {
+        Ui_ShowPair(DISPLAY_DIGIT_1, entry->day);
+        Ui_ShowPair(DISPLAY_DIGIT_3, entry->month);
+        return 0x02;
+    }
+    Ui_ShowPair(DISPLAY_DIGIT_3, entry->year);
+    if (entry->month != 0) {
+        Ui_ShowPair(DISPLAY_DIGIT_1, entry->month);
+        return 0x02;
+    }
+    Ui_ShowPair(DISPLAY_DIGIT_1, 20);
+    return 0;
+}
+
+
 /* the decimal point of digit 1 marks "alarm 1" and "minimum",
    the one of digit 4 "alarm 2" and "maximum", both together "average" */
 static void draw(const rtc_time_t *now, bool rtc_ok, int16_t temperature)
@@ -1257,25 +1453,34 @@ static void draw(const rtc_time_t *now, bool rtc_ok, int16_t temperature)
         break;
 
     case VIEW_TEMP_MIN:
-        dp = show_temperature(day_value(view)) | 0x01;
+        dp = show_temperature(shown_value(view)) | 0x01;
         break;
 
     case VIEW_TEMP_MAX:
-        dp = show_temperature(day_value(view)) | 0x08;
+        dp = show_temperature(shown_value(view)) | 0x08;
         break;
 
     case VIEW_TEMP_AVG:
-        dp = show_temperature(day_value(view)) | 0x01 | 0x08;
+        dp = show_temperature(shown_value(view)) | 0x01 | 0x08;
+        break;
+
+    case VIEW_TIMER:
+    case VIEW_COUNTDOWN:
+        dp = draw_timer();
         break;
     }
 
-    if (days_back != 0) {               /* a past day: weekday and blinking */
-        if (rtc_ok) {
-            uint8_t today = rtc_weekday(now->year, now->month, now->day) - 1;
+    if (in_history()) {                 /* date or blinking value */
+        history_entry_t entry;
 
-            days = (uint8_t)(1u << ((today + 7 - days_back) % 7));
+        history_shown(&entry);
+        if (entry.day != 0) {           /* a day: its weekday */
+            days = (uint8_t)(1u << (rtc_weekday(2000 + entry.year, entry.month,
+                                                entry.day) - 1));
         }
-        if (!blink_on) {
+        if (label_count != 0) {
+            dp = draw_history_date(&entry);
+        } else if (!blink_on) {
             uint8_t i;
 
             for (i = DISPLAY_DIGIT_1; i <= DISPLAY_DIGIT_4; i++) {
@@ -1330,13 +1535,26 @@ void Ui_Update(void)
         return;
     }
 
-    if (days_back != 0 && ++blink_count >= BLINK_HALF) {
+    if (label_count != 0) {
+        if (--label_count == 0) {
+            Ui_ShowSetting();               /* now the value, bright phase */
+        }
+    } else if (in_history() && ++blink_count >= BLINK_HALF) {
         blink_count = 0;
         blink_on = !blink_on;
         redraw = true;
     }
 
+    if (view == VIEW_COUNTDOWN &&
+        ++blink_count >= (Alarm_IsTimerRinging() ? MODE_BLINK : BLINK_HALF)) {
+        blink_count = 0;
+        blink_on = !blink_on;
+    }
+
     if (!redraw && ++count < UPDATE_PERIOD) {
+        if (view >= VIEW_TIMER) {           /* 1/100 s: draw it every time */
+            set_points(draw_timer());
+        }
         return;
     }
     count = 0;

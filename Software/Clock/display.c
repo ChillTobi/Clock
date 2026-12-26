@@ -22,12 +22,17 @@
  *   step        0 1 2 3 4 ...              31
  *   level 3     _ # # # _ _ _ _ _ _ _ _ _ _
  *
+ * LIGHT
+ * The LEDs on PC3 (DO_LED, high = on) use the same 32 steps, but in every slot:
+ * 976 Hz, on for "light_level" of 32 steps.
+ *
  * BUFFERS
  * The main loop only writes segment_buffer (1 = segment on) and
  * brightness_buffer. The interrupt reads them at the start of each slot.
  */
 
 #include <avr/io.h>
+#include <util/atomic.h>
 #include <stdbool.h>
 #include "board.h"
 #include "timer.h"
@@ -52,6 +57,8 @@ static const uint8_t font[10] = {
 /* shared with the interrupt, single bytes: no locking needed */
 static volatile uint8_t segment_buffer[DISPLAY_DIGITS];
 static volatile uint8_t brightness_buffer[DISPLAY_DIGITS];
+static volatile uint8_t light_level;            /* 0 = off ... 31 */
+static volatile bool uart_mode;                 /* the digits are not multiplexed */
 
 /* only used in the main loop */
 static uint16_t display_number;
@@ -198,6 +205,28 @@ void Display_SetBrightnessAll(uint8_t brightness)
 }
 
 
+/* the interrupt takes it over at the next slot */
+void Display_SetLight(uint8_t level)
+{
+    if (level > DISPLAY_BRIGHTNESS_MAX) {
+        level = DISPLAY_BRIGHTNESS_MAX;
+    }
+    light_level = level;
+}
+
+
+/* fixed levels, the interrupt leaves both ports alone from now on */
+void Display_SetUartMode(void)
+{
+    ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+        uart_mode = true;
+        PORTD &= (uint8_t)~DIGIT_ALL_MASK;
+        PORTB = DISPLAY_SEG_DP;
+        PORTD |= DIGIT_3_MASK;
+    }
+}
+
+
 /*
  * Called by Timer0 at 31.25 kHz, two levels:
  *
@@ -217,9 +246,29 @@ uint8_t Display_Multiplexer(void)
     static uint8_t pwm_step;        /* 0 ... 31 */
     static uint8_t slot;            /* 0 ... 5, the digit that has its turn */
     static uint8_t level;           /* brightness of this digit */
+    static uint8_t light;           /* level of the LIGHT in this slot */
     uint8_t retVal= 1;
 
     pwm_step = (pwm_step + 1) & DISPLAY_PWM_MAX_STEP;
+
+    /* ---- LIGHT: on from step 0 to light - 1 ---- */
+    if (pwm_step == 0)
+    {
+        light = light_level;
+        if (light != 0)
+        {
+            DO_LED_PORT |= DO_LED_MASK;
+        }
+    }
+    else if (pwm_step == light)
+    {
+        DO_LED_PORT &= (uint8_t)~DO_LED_MASK;
+    }
+
+    if (uart_mode)                  /* only the tick */
+    {
+        return (pwm_step == 0) ? 0 : 1;
+    }
 
     if (pwm_step == 0)
     {

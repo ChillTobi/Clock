@@ -1,6 +1,6 @@
 /*
  * lowpower.c
- * Power-down sleep while the display is off in battery mode
+ * Power-down sleep while the display is off in power save and battery mode
  *
  * WAKE UP
  *   pin change on SYNC_IN (PCINT23): every 500 ms with the 1 Hz of the DS1307
@@ -8,14 +8,13 @@
  * The buttons cannot wake the controller (analog ladder), they are read after
  * each wake up. So a button must be held for up to 0.5 s.
  *
- * After each wake up: button pressed, alarm time or no battery any more
- * -> stay awake, otherwise sleep again. A wake up is no reset, the SRAM and the program
+ * After each wake up: button pressed, alarm time or battery mode ended
+ * -> stay awake, otherwise sleep again. Once a minute the temperature is
+ * sampled. A wake up is no reset, the SRAM and the program
  * continue where they were.
  */
 
 #include "lowpower.h"
-
-#if BATTERY_MODE_ENABLE
 
 #include <avr/io.h>
 #include <avr/interrupt.h>
@@ -61,6 +60,7 @@ static void sleep_once(void)
        sleep instruction */
     PORTD &= (uint8_t)~DIGITS_MASK;
     PORTB = 0;                      /* segments: high = on */
+    DO_LED_PORT &= (uint8_t)~DO_LED_MASK;   /* LIGHT */
     sleep_enable();
     sei();                          /* takes effect after the next instruction */
     sleep_cpu();
@@ -68,20 +68,23 @@ static void sleep_once(void)
 }
 
 
-/* true: a button is pressed, or the battery mode has ended */
+/* true: a button is pressed, an alarm is due or sleeping is over */
 static bool wake_needed(void)
 {
     uint8_t i;
 
     ADCSRA |= _BV(ADEN);
+#if BATTERY_MODE_ENABLE
     Sensors_CheckSupply();
+#endif
     for (i = 0; i < BUTTON_READS; i++) {
         Sensors_ReadButtons();
     }
 
-    return !Sensors_IsBatteryPowered() ||
-           Sensors_GetButtons() != SENSORS_NO_BUTTON ||
-           Alarm_Due();
+    /* in this order: after a button press the display stays "dark" */
+    return Sensors_GetButtons() != SENSORS_NO_BUTTON ||
+           Alarm_Due() ||
+           Ui_SleepCheck();
 }
 
 
@@ -121,5 +124,3 @@ void LowPower_Task(void)
     Dcf77_Reset();
     Ui_Wake();
 }
-
-#endif /* BATTERY_MODE_ENABLE */

@@ -20,6 +20,7 @@
 /* TEST: 1 = DO_LED (PC3) is high while the Timer0 interrupt runs, to measure
    its load with an oscilloscope (period 32 us). The register saving before and
    after the user code is not included, see the .lss file.
+   The LIGHT (LEDs on PC3) glows during this test and can't be dimmed.
    Also possible with -DDEBUG_ISR_TIME=1 */
 #ifndef DEBUG_ISR_TIME
 #define DEBUG_ISR_TIME      0
