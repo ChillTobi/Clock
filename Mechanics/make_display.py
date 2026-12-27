@@ -21,8 +21,8 @@ The case and the lid come from make_case.py.
 Stack (z from the LED board towards the viewer): separator 0 .. GRID_T, front panel on top of it.
 The inserts go into the front panel from the back, their tie bridges lie in notches. The words (days,
 alarms, sync) are cut through the panel and shine themselves: a word is one insert, its letters stand
-on a thin plate in a recess of the panel. The centres of O, A and R hang on a small stencil bridge. The pillars of
-the front panel go through the separator; the LED board is screwed to the pillars from behind (M2.5
+on a thin plate in a recess of the panel. The centres of O, D, A and R hang on a small stencil bridge. The pillars of
+the front panel go through the separator; the LED board is screwed to the pillars from behind (M3 x 8,
 self tapping) and clamps the separator and the inserts, because the pillars end PILLAR_SHORT before
 the board. A light sensor looks through a round hole
 left of digit 1. The edge of the front panel (RIM) is free all round: it sits in notches of the case.
@@ -37,7 +37,7 @@ The panel is centred on everything it shows, so its middle lies a little right o
 import argparse, itertools, json, math, os, sys
 
 import numpy as np
-from manifold3d import CrossSection
+from manifold3d import CrossSection, FillRule, JoinType
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LED_STEP = os.path.join(os.path.dirname(HERE), "Hardware", "Display", "LED_Board.step")
@@ -58,13 +58,14 @@ TEXT_H = 5.0            # words in the front panel: height of the capitals
 TEXT_FONT = "Arial"     # bold, strokes thickened by TEXT_BOLDER in x and y
 TEXT_BOLDER = (0.15, 0.36)          # makes the strokes 1.1 mm or more
 LETTER_GAP = 0.85                   # between two letters
+LETTER_WALL = 0.78                  # thinnest part of the panel inside a letter (S, E, M ...), two printed lines
 STENCIL = 0.8                       # bridge that holds the centre of O, D, A, R
 WORD_EDGE = 0.6                     # light chamber wider than the word, each side
 WORD_PLATE = 1.3                    # plate behind the letters wider than the word, held by the separator
 DIGIT_GAP = 5.9                     # least room between two digits (colon chamber and two walls)
 CHAMBER_R = 2.3         # chamber around an LED
 CHAMBER_EDGE = 1.3      # chamber wider than its opening
-PILOT_D, BOARD_HOLE_D = 2.1, 2.7    # M2.5 self tapping
+PILOT_D, BOARD_HOLE_D = 2.5, 3.2    # M3 self tapping, or cut the thread
 PANEL = (120.0, 56.0)   # front panel for a digit height of 20 mm
 RIM = 3.0               # edge of the front panel beyond separator and LED board, for the notches of the case
 PILLAR_D, PILLAR_HOLE_D = 6.0, 6.4
@@ -89,7 +90,7 @@ SLOT_T = FACE_T + 0.3               # width of the groove
 PAD, PAD_PITCH = 1.8, 2.54
 PAD_CLEARANCE = 0.25
 PAD_EDGE = 0.7                      # pads to the edge of the LED board
-SCREW_HEAD_D = 4.7                  # M2.5, on the solder side of the LED board
+SCREW_HEAD_D = 6.0                  # M3, on the solder side of the LED board
 
 
 # ------------------------------------------------------------------ plane geometry
@@ -258,84 +259,11 @@ def load_simplecad(folder):
     return cad
 
 
-def winding(point, edges):
-    n = 0
-    for a, b in edges:
-        if (a[1] > point[1]) != (b[1] > point[1]):
-            if a[0] + (b[0] - a[0]) * (point[1] - a[1]) / (b[1] - a[1]) > point[0]:
-                n += 1 if b[1] > a[1] else -1
-    return n
-
-
 def sweep(shapes, hx, hy):
     """Outlines (some may be holes) made bigger by hx, hy on every side: the Minkowski sum with an ellipse."""
-    # (turned a little, so that no edge of the ellipse is parallel to a straight stroke)
-    pen = [(math.cos(0.13 + i * math.pi / 8), math.sin(0.13 + i * math.pi / 8)) for i in range(16)]
-    px, py = max(v[0] for v in pen), max(v[1] for v in pen)
-    pen = [(x / px * hx, y / py * hy) for x, y in pen]
-    shapes = [ccw(c) for c in shapes]
-    raw = []                                           # the outlines run round by the pen, crossings and all
-    for i, c in enumerate(shapes):
-        if sum(inside(c[0], o) for j, o in enumerate(shapes) if j != i) % 2:
-            c = c[::-1]                                # a hole
-        n = len(c)
-        support = []
-        for j in range(n):
-            e = sub(c[(j + 1) % n], c[j])
-            support.append(max(range(16), key=lambda k: dot(pen[k], (e[1], -e[0]))))
-        curve = []
-        for j in range(n):
-            before, after = support[j - 1], support[j]
-            turn = cross(sub(c[j], c[j - 1]), sub(c[(j + 1) % n], c[j]))
-            step = 1 if turn > 0 else -1
-            k = before
-            curve.append(add(c[j], pen[k]))
-            while k != after:
-                k = (k + step) % 16
-                curve.append(add(c[j], pen[k]))
-        raw += [(u, v) for u, v in zip(curve, curve[1:] + curve[:1]) if math.dist(u, v) > 1e-9]
-    pieces = []
-    for i, (a, b) in enumerate(raw):
-        cuts = [0.0, 1.0]
-        ab = sub(b, a)
-        for j, (c, d) in enumerate(raw):
-            if j == i or max(c[0], d[0]) < min(a[0], b[0]) or min(c[0], d[0]) > max(a[0], b[0]) \
-                    or max(c[1], d[1]) < min(a[1], b[1]) or min(c[1], d[1]) > max(a[1], b[1]):
-                continue
-            den = cross(ab, sub(d, c))
-            if abs(den) > 1e-14:
-                t, u = cross(sub(c, a), sub(d, c)) / den, cross(sub(c, a), ab) / den
-                if 1e-9 < t < 1 - 1e-9 and -1e-9 <= u <= 1 + 1e-9:
-                    cuts.append(t)
-        cuts.sort()
-        normal = mul((-ab[1], ab[0]), 2e-6 / math.hypot(*ab))
-        for t0, t1 in zip(cuts, cuts[1:]):
-            u, v = add(a, mul(ab, t0)), add(a, mul(ab, t1))
-            if math.dist(u, v) < 1e-8:
-                continue
-            mid = mul(add(u, v), 0.5)
-            if winding(add(mid, normal), raw) > 0 and winding(sub(mid, normal), raw) <= 0:
-                pieces.append((u, v))
-    loops = []
-    while pieces:
-        start, end = pieces.pop()
-        loop = [start]
-        while math.dist(end, start) > 1e-5:
-            i = min(range(len(pieces)), key=lambda n: math.dist(pieces[n][0], end))
-            if math.dist(pieces[i][0], end) > 1e-5:
-                raise ValueError("outline of a letter does not close")
-            u, v = pieces.pop(i)
-            loop.append(u)
-            end = v
-        clean = []
-        for q in loop:
-            if not clean or math.dist(q, clean[-1]) > 0.01:
-                clean.append(q)
-        while len(clean) > 1 and math.dist(clean[0], clean[-1]) <= 0.01:
-            clean.pop()
-        if len(clean) > 2:
-            loops.append(clean)
-    return loops
+    shape = CrossSection([ccw(c) for c in shapes], FillRule.EvenOdd).scale((1 / hx, 1 / hy))
+    grown = shape.offset(1.0, JoinType.Round, 2.0, 32).scale((hx, hy)).simplify(0.001)
+    return [[(float(x), float(y)) for x, y in c] for c in grown.to_polygons()]
 
 
 def tidy(poly, tol=0.004):
@@ -358,6 +286,48 @@ def inset(poly, d):
     loops = sweep([[(x0, y0), (x1, y0), (x1, y1), (x0, y1)], poly], d, d)
     loops.remove(max(loops, key=lambda c: abs(area(c))))
     return [ccw(tidy(c)) for c in loops]
+
+
+def own_letter(letter, x0, x1, y0, y1):
+    """S, E, F and M in the given box. The font's own ones leave less than two printed lines of the panel
+    between their strokes."""
+    t = 1.05                                           # strokes; the rest of the height is for the panel
+    if letter == "S":
+        gap = (y1 - y0 - 3 * t) / 2
+        big, small = t + gap / 2, gap / 2
+        def arc(cx, cy, r, a0, a1):
+            n = 12
+            return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+                     cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+        up, low = (x0 + big, y1 - big), (x1 - big, y0 + big)
+        return [(x1 - 0.2, y1)] + arc(*up, big, 90, 270) + arc(*low, small, 90, -90) + [(x0 + 0.2, y0 + t), (x0 + 0.2, y0)] \
+            + arc(*low, big, -90, 90) + arc(*up, small, 270, 90) + [(x1 - 0.2, y1 - t)]
+    if letter in "EF":
+        gap = (y1 - y0 - 3 * t) / 2
+        a, b, c = y1 - t, y1 - t - gap, y1 - 2 * t - gap
+        foot = [(x0, y0), (x1, y0), (x1, y0 + t), (x0 + 1.2, y0 + t)] if letter == "E" else [(x0, y0), (x0 + 1.2, y0)]
+        return foot + [(x0 + 1.2, c), (x1 - 0.3, c), (x1 - 0.3, b), (x0 + 1.2, b), (x0 + 1.2, a), (x1, a), (x1, y1), (x0, y1)]
+    if letter == "M":                                  # its V ends above the base line
+        m = (x0 + x1) / 2
+        return [(x0, y0), (x0 + t, y0), (x0 + t, y0 + 3.55), (m - 0.3, y0 + 1.15), (m + 0.3, y0 + 1.15), (x1 - t, y0 + 3.55),
+                (x1 - t, y0), (x1, y0), (x1, y1), (x1 - 1.45, y1), (m, y0 + 2.75), (x0 + 1.45, y1), (x0, y1)]
+    return None
+
+
+def regrow(poly, *steps):
+    """An outline made bigger (or smaller, if negative) by one step after the other, round at the corners."""
+    shape = CrossSection([poly])
+    for d in steps:
+        shape = shape.offset(d, JoinType.Round, 2.0, 32)
+    return [tidy([tuple(v) for v in c]) for c in shape.to_polygons()]
+
+
+def fill_tips(poly, wide):
+    """An outline without the notches (or the ends of notches) that are narrower than `wide`."""
+    loops = regrow(poly, wide / 2, -wide / 2)
+    if len(loops) != 1:
+        raise ValueError("a letter falls apart")
+    return loops[0]
 
 
 WORDS = {}
@@ -386,6 +356,10 @@ def word(text):
             plain.append(pts)
         loops = sorted(sweep(plain, TEXT_BOLDER[0] / 2, TEXT_BOLDER[1] / 2), key=lambda c: -abs(area(c)))
         outer, holes = loops[0], loops[1:]
+        (x0, y0), (x1, y1) = [[f(v[i] for v in outer) for i in (0, 1)] for f in (min, max)]
+        own = own_letter(letter, x0, x1, y0, y1)
+        if own:                                        # (its corners a little rounded, like the others)
+            outer, holes = regrow(ccw(own), -0.12, 0.12)[0], []
         for hole in holes:                             # the bridge runs down from the centre
             x0, x1 = min(v[0] for v in hole), max(v[0] for v in hole)
             y = (min(v[1] for v in hole) + max(v[1] for v in hole)) / 2
@@ -396,6 +370,7 @@ def word(text):
             if len(cut) != 1 or len(holes) != 1:
                 raise ValueError("stencil bridge of %s does not work" % letter)
             outer = cut[0]
+        outer = fill_tips(outer, LETTER_WALL)
         shift = 0.0
         if before:
             shift = max(x for x, _ in before) + LETTER_GAP - min(x for x, _ in outer)
@@ -648,9 +623,10 @@ class Display:
 
 # ------------------------------------------------------------------ SimpleCAD project
 class Project:
-    def __init__(self):
+    def __init__(self, round_at=()):
         self.objects = []
         self.children = []              # (surface, first body of the part)
+        self.round = [tuple(c) for c in round_at]       # outlines around these points become real circles
 
     def surface(self, name, z):
         self.objects.append({"type": "surface", "name": name, "visible": False, "parent": None, "face": None,
@@ -674,6 +650,9 @@ class Project:
             d["segments"] += [[first + i, first + (i + 1) % len(poly), False, False] for i in range(len(poly))]
         for (x, y), diameter in circles:
             d["vertices"].append([round(x, 4), round(y, 4), False])
+            d["constraints"].append({"__type__": "CDimension", "target": {"c": len(d["circles"])}, "value": diameter,
+                                     "orient": None, "dim_mode": "diameter", "sign": 1.0, "off_mm": None,
+                                     "side": None, "t_frac": 0.5, "angle": None})
             d["circles"].append([len(d["vertices"]) - 1, diameter / 2.0, False, False])
         self.objects.append({"type": "sketch", "name": name, "visible": False, "parent": surface, "face": None,
                              "sketch": d, "opacity": 1.0})
@@ -690,12 +669,26 @@ class Project:
 
     def body(self, root, name, shape, z0, z1, colour=(0.2, 0.2, 0.22), opacity=1.0, dx=0.0, dy=0.0):
         """One extrusion of a plane shape (CrossSection); with `root` it is a further layer of that part."""
-        loops = [[(x + dx, y + dy) for x, y in ring] for ring in shape.simplify(0.001).to_polygons()]
+        loops, circles = [], []
+        for ring in shape.simplify(0.001).to_polygons():
+            centre, diameter = self.full_circle(ring)
+            if centre:
+                circles.append(((centre[0] + dx, centre[1] + dy), diameter))
+            else:
+                loops.append([(x + dx, y + dy) for x, y in ring])
         level = self.surface(name + " level", z0)
         if root is not None:
             self.children.append((level, root))
-        return self.extrude(name, self.sketch(name + " sketch", level, polygons=loops), z1 - z0,
+        return self.extrude(name, self.sketch(name + " sketch", level, loops, circles), z1 - z0,
                             colour=colour, opacity=opacity)
+
+    def full_circle(self, ring):
+        """Centre and diameter of an outline that is a whole circle around one of the points in `round`."""
+        for c in self.round:
+            r = np.hypot(*(np.asarray(ring, float) - c).T)
+            if len(ring) >= 24 and np.ptp(r) < 1e-4:
+                return c, round(2 * float(r.mean()), 3)
+        return None, None
 
     def load(self, win):
         """Refer the levels of the further layers to a flat face of the first one; returns SimpleCAD's objects."""
@@ -794,7 +787,7 @@ def save_project(path, objects):
 
 
 def build_project(disp):
-    p = Project()
+    p = Project(list(disp.screws) + [disp.sensor])
     em = disp.emitters
     away = disp.top - disp.bottom + 8.0            # the other parts lie beside the separator
 

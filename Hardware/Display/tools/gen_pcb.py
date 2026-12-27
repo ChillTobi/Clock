@@ -20,8 +20,8 @@ GXX = os.environ.get("GXX", r"C:\MinGW\bin\g++.exe")
 OX, OY = 145.0, 100.0                   # where the colon lies on the sheet
 TRACK, CLEARANCE = 0.3, 0.2
 VIA, VIA_DRILL = 0.8, 0.4
-HOLE_D = 2.7                            # M2.5
-HOLE_KEEP = HOLE_D / 2 + 2.0            # no copper around the screws (screw head 4.7)
+HOLE_D = 3.2                            # M3
+HOLE_KEEP = 3.35                        # no copper around the screws (screw head 6.0)
 
 
 def mm(v):
@@ -269,8 +269,8 @@ def main():
             r.SetPosition(pt(pad1[0] + 1.27 * math.cos(a) - 1.55 * math.sin(a), pad1[1] + 1.27 * math.sin(a) + 1.55 * math.cos(a)))
             r.SetTextAngleDegrees(angle)
     for k, p in enumerate(screws, 1):
-        fp = load("MountingHole:MountingHole_2.7mm_M2.5")
-        fp.SetReference("H%d" % k); fp.SetValue("M2.5")
+        fp = load("MountingHole:MountingHole_3.2mm_M3")
+        fp.SetReference("H%d" % k); fp.SetValue("M3")
         fp.SetBoardOnly(True)
         fp.Reference().SetVisible(False)
         fp.SetPosition(pt(*p))

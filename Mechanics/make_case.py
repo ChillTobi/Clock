@@ -90,7 +90,7 @@ def build():
     outline += rect(-W + RADIUS, 0, W - RADIUS, D) + rect(-W, RADIUS, W, D - RADIUS)
     slot = rect(-G, m.CASE_LIP, G, m.CASE_LIP + m.SLOT_T)
     screws = [at(*s) for s in SLOTS]
-    p = m.Project()
+    p = m.Project(screws + [at(*q) for q in MOUNT + LIGHTS + BUTTONS])
 
     def body(root, name, shape, z0, z1, colour, dx):
         return p.body(root, name, shape, z0, z1, colour=colour, dx=dx)
