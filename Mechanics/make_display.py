@@ -69,6 +69,8 @@ PILOT_D, BOARD_HOLE_D = 2.5, 3.2    # M3 self tapping, or cut the thread
 PANEL = (120.0, 56.0)   # front panel for a digit height of 20 mm
 RIM = 3.0               # edge of the front panel beyond separator and LED board, for the notches of the case
 PILLAR_D, PILLAR_HOLE_D = 6.0, 6.4
+PILLAR_FILLET = 0.5     # at the feet of the pillars, on the back of the front panel
+HOLE_FILLET = 0.6       # at the pillar holes of the separator, makes room for the one of the pillars
 PILLAR_SHORT = 0.2      # the pillars end before the LED board, so that the screws clamp the separator
 PILLAR_L = GRID_T - PILLAR_SHORT
 CORNER_R = 3.0
@@ -626,6 +628,7 @@ class Project:
     def __init__(self, round_at=()):
         self.objects = []
         self.children = []              # (surface, first body of the part)
+        self.fillets = []               # (name, body, centres of the round edges, radius)
         self.round = [tuple(c) for c in round_at]       # outlines around these points become real circles
 
     def surface(self, name, z):
@@ -682,6 +685,27 @@ class Project:
         return self.extrude(name, self.sketch(name + " sketch", level, loops, circles), z1 - z0,
                             colour=colour, opacity=opacity)
 
+    def fillet(self, name, body, centres, radius):
+        """Fillet on the round edges of a body; centres: (x, y, z, radius of the edge)."""
+        self.fillets.append((name, body, centres, radius))
+
+    def add_fillets(self, cad, loaded):
+        """The edges are found by their place: SimpleCAD's face numbers are only known now."""
+        for name, body, centres, radius in self.fillets:
+            entry = loaded[body]
+            chains = [c for c in cad.mesh_edge_chains(entry["solid"][0], entry["solid"][1], entry["faces"]) if c["closed"]]
+            edges = []
+            for q in centres:
+                c = min(chains, key=lambda c: abs(np.ptp(c["P"][:, 0]) - 2 * q[3]) + 10 * np.linalg.norm(c["mid"] - q[:3]))
+                if np.linalg.norm(c["mid"] - q[:3]) > 0.05 or abs(np.ptp(c["P"][:, 0]) - 2 * q[3]) > 0.05:
+                    raise ValueError("%s: no round edge at %s" % (name, q))
+                edges.append({"faces": [int(f) for f in c["faces"]], "mid": [float(x) for x in c["mid"]], "closed": True,
+                              "normals": [[float(x) for x in n] for n in c["frames"][len(c["frames"]) // 2][1:3]]})
+            self.objects.append({"type": "feature", "name": name, "visible": True, "parent": body, "feat": {
+                "type": "fillet", "edges": edges, "visible": True, "outside": False, "mode": "sym", "length": radius,
+                "radius": radius, "length2": 2.0, "angle": 45.0, "flip": False, "auto_material": True}})
+        self.fillets = []
+
     def full_circle(self, ring):
         """Centre and diameter of an outline that is a whole circle around one of the points in `round`."""
         for c in self.round:
@@ -690,7 +714,7 @@ class Project:
                 return c, round(2 * float(r.mean()), 3)
         return None, None
 
-    def load(self, win):
+    def load(self, win, cad=None):
         """Refer the levels of the further layers to a flat face of the first one; returns SimpleCAD's objects."""
         objects = self.objects
 
@@ -706,8 +730,14 @@ class Project:
                                           offset=[float(x) for x in np.subtract(objects[level]["offset"], origin)])
         self.children = []
         loaded = read(objects)
+        if self.fillets:
+            self.add_fillets(cad, loaded)
+            loaded = read(objects)
         win.state["objects"] = loaded
         win._apply_cuts()
+        failed = [(o["name"], o["_error"]) for o in loaded if o.get("_error")]
+        if failed:
+            raise ValueError("not applied: %s" % failed)
         return loaded
 
 
@@ -796,6 +826,7 @@ def build_project(disp):
     grid = poly(disp.outline(RIM)) - chambers
     root = p.body(None, "Separator", grid, POCKET[2], GRID_T)
     p.body(root, "Separator, header pocket", grid - poly(disp.pocket()), 0.0, POCKET[2])
+    p.fillet("Fillet, pillar holes", root, [(x, y, GRID_T, PILLAR_HOLE_D / 2) for x, y in disp.screws], HOLE_FILLET)
 
     # -- front panel, standing on its pillars, front side up
     openings = join([poly(c) for e in em.values() if not e["d"] for c in e["letters"] or [e["window"]]]
@@ -806,7 +837,8 @@ def build_project(disp):
     plate = poly(disp.outline()) - openings - disc(disp.sensor, SENSOR_HOLE_D)
     root = p.body(None, "Front panel", plate, PILLAR_L + NOTCH_T, PILLAR_L + FACE_T, dy=away)
     p.body(root, "Front panel, seats of the inserts", plate - seats, PILLAR_L, PILLAR_L + NOTCH_T, dy=away)
-    p.body(root, "Front panel, pillars", holes(disp.screws, PILLAR_D) - holes(disp.screws, PILOT_D), 0.0, PILLAR_L, dy=away)
+    pillars = p.body(root, "Front panel, pillars", holes(disp.screws, PILLAR_D) - holes(disp.screws, PILOT_D), 0.0, PILLAR_L, dy=away)
+    p.fillet("Fillet, pillar feet", pillars, [(x, y + away, PILLAR_L, PILLAR_D / 2) for x, y in disp.screws], PILLAR_FILLET)
 
     # -- transparent inserts (back side on the bed, seen from the front): a thin layer with the ties or the
     #    plate behind a word, the segments or letters on top of it
@@ -975,7 +1007,7 @@ def main():
     cad = load_simplecad(args.simplecad)
     win = cad.MainWindow()
     p = build_project(disp)
-    objects = p.load(win)
+    objects = p.load(win, cad)
     export(cad, win, objects, stem)
     add_assembly(cad, p, objects, disp)
     save_project(project, p.objects)
